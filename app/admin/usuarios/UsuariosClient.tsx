@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { buscarUsuarios, cambiarPlan10, eliminarUsuario, type UsuarioAdmin } from '../_actions/usuarios'
+import { LARGO } from '@/lib/limites'
 
 // "2026-10-18T…" → "18/10/2026", en hora argentina
 const fecha = (iso: string | null) =>
@@ -98,6 +99,7 @@ export default function UsuariosClient({ iniciales }: { iniciales: UsuarioAdmin[
           aria-label="Buscar jugador"
           value={texto}
           onChange={e => cambiar(e.target.value)}
+          maxLength={LARGO.busqueda}
         />
         {buscando && <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Buscando…</span>}
       </div>

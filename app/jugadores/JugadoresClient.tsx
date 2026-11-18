@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { formatoRating } from '@/lib/formato'
 import styles from './jugadores.module.css'
+import { LARGO } from '@/lib/limites'
 
 export type JugadorConStats = {
   id: string
@@ -88,6 +89,7 @@ export default function JugadoresClient({
               placeholder="Buscar jugador..."
               className={styles.searchInput}
               autoComplete="off"
+              maxLength={LARGO.busqueda}
             />
           </div>
           <div className={styles.controlsRight}>

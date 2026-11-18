@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { EVENTO_CHAT_LEIDO } from '@/lib/chat'
 import styles from './chat.module.css'
+import { LARGO } from '@/lib/limites'
 
 // Mismas tablas que el chat de la app: conversaciones (una por par de jugadores) y mensajes
 
@@ -433,6 +434,7 @@ export default function ChatClient({ userId }: { userId: string }) {
             placeholder="Buscar contacto..."
             value={busqueda}
             onChange={e => buscar(e.target.value)}
+            maxLength={LARGO.busqueda}
           />
         </div>
 

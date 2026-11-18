@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Footer from '../components/Footer'
 import styles from '../auth.module.css'
+import { LARGO } from '@/lib/limites'
 
 export default function RecuperarContrasena() {
   const [email, setEmail] = useState('')
@@ -56,6 +57,7 @@ export default function RecuperarContrasena() {
                     onChange={e => setEmail(e.target.value)}
                     required
                     autoComplete="email"
+                    maxLength={LARGO.email}
                   />
                 </div>
                 {error && <p className={styles.error}>{error}</p>}

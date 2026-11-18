@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { aprobarSorteo, sortearGanador, type Ganador } from '../_actions/sorteos'
+import { LARGO } from '@/lib/limites'
 
 const campo: React.CSSProperties = {
   background: 'var(--surface-2)',
@@ -70,11 +71,11 @@ export default function SorteoClient({ mesInicial }: { mesInicial: string }) {
       <span style={{ ...etiqueta, color: 'var(--gold)' }}>NUEVO SORTEO</span>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={etiqueta}>PREMIO</span>
-        <input style={campo} placeholder="Ej: Pelota oficial" value={premio} disabled={!!ganador} onChange={e => setPremio(e.target.value)} />
+        <input style={campo} placeholder="Ej: Pelota oficial" value={premio} disabled={!!ganador} onChange={e => setPremio(e.target.value)} maxLength={LARGO.premio} />
       </label>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={etiqueta}>MES</span>
-        <input style={campo} placeholder="Ej: octubre de 2026" value={mes} disabled={!!ganador} onChange={e => setMes(e.target.value)} />
+        <input style={campo} placeholder="Ej: octubre de 2026" value={mes} disabled={!!ganador} onChange={e => setMes(e.target.value)} maxLength={LARGO.mesSorteo} />
       </label>
 
       {!ganador ? (

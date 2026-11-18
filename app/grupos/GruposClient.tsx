@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { FONDO_GRUPO } from '@/lib/perfil-opciones'
 import styles from './grupos.module.css'
+import { LARGO } from '@/lib/limites'
 
 export type GrupoCard = {
   id: string
@@ -68,6 +69,7 @@ export default function GruposClient({ grupos, initialQ }: { grupos: GrupoCard[]
             placeholder="Buscar grupo..."
             className={styles.searchInput}
             autoComplete="off"
+            maxLength={LARGO.busqueda}
           />
         </div>
         <div className={styles.controlsRight}>

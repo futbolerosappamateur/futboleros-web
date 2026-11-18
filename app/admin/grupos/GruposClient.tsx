@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { buscarGrupos, darPlan10AlGrupo, eliminarGrupo, type GrupoAdmin } from '../_actions/grupos'
+import { LARGO } from '@/lib/limites'
 
 const buscador: React.CSSProperties = {
   background: 'var(--surface-2)',
@@ -78,6 +79,7 @@ export default function GruposClient({ iniciales }: { iniciales: GrupoAdmin[] })
           aria-label="Buscar grupo"
           value={texto}
           onChange={e => cambiar(e.target.value)}
+          maxLength={LARGO.busqueda}
         />
         {buscando && <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Buscando…</span>}
       </div>

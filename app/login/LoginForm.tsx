@@ -8,6 +8,7 @@ import { necesitaAceptarTerminos } from '@/lib/terminos'
 import Footer from '../components/Footer'
 import BotonGoogle from '../components/BotonGoogle'
 import styles from '../auth.module.css'
+import { LARGO } from '@/lib/limites'
 
 // next: a dónde volver después de ingresar (ya validada en page.tsx)
 export default function LoginForm({ next, errorGoogle }: { next: string; errorGoogle: boolean }) {
@@ -54,6 +55,7 @@ export default function LoginForm({ next, errorGoogle }: { next: string; errorGo
               onChange={e => setEmail(e.target.value)}
               required
               autoComplete="email"
+              maxLength={LARGO.email}
             />
           </div>
           <div className={styles.field}>
@@ -65,6 +67,7 @@ export default function LoginForm({ next, errorGoogle }: { next: string; errorGo
               onChange={e => setPassword(e.target.value)}
               required
               autoComplete="current-password"
+              maxLength={LARGO.password}
             />
           </div>
           {error && <p className={styles.error}>{error}</p>}

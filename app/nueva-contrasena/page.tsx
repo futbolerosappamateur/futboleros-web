@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import Footer from '../components/Footer'
 import styles from '../auth.module.css'
+import { LARGO } from '@/lib/limites'
 
 type Status = 'loading' | 'form' | 'success' | 'error'
 
@@ -90,6 +91,7 @@ function NuevaContrasenaInner() {
                 required
                 autoComplete="new-password"
                 minLength={6}
+                maxLength={LARGO.password}
               />
             </div>
             <div className={styles.field}>
@@ -101,6 +103,7 @@ function NuevaContrasenaInner() {
                 onChange={e => setConfirm(e.target.value)}
                 required
                 autoComplete="new-password"
+                maxLength={LARGO.password}
               />
             </div>
             {error && <p className={styles.error}>{error}</p>}

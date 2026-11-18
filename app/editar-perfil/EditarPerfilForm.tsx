@@ -11,6 +11,7 @@ import {
 import { guardarFondo, guardarFoto, guardarPerfil, type DatosPerfil } from './actions'
 import RecortarFoto from './RecortarFoto'
 import styles from './editar.module.css'
+import { LARGO } from '@/lib/limites'
 
 export type PerfilEditable = {
   id: string
@@ -355,6 +356,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
             <input
               id="nombre" className={styles.input} placeholder="Tu nombre y apellido" autoComplete="name"
               value={d.nombre} onChange={e => set('nombre', e.target.value)} aria-invalid={invalido('nombre')}
+              maxLength={LARGO.nombre}
             />
             {errorDe('nombre')}
           </div>
@@ -364,6 +366,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
             <input
               id="apodo" className={styles.input} placeholder="Tu apodo"
               value={d.apodo} onChange={e => set('apodo', e.target.value)}
+              maxLength={LARGO.apodo}
             />
           </div>
 
@@ -388,6 +391,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
             <input
               id="whatsapp" className={styles.input} type="tel" placeholder="Ej: +54 9 11 1234 5678" autoComplete="tel"
               value={d.whatsapp} onChange={e => set('whatsapp', e.target.value)} aria-invalid={invalido('whatsapp')}
+              maxLength={LARGO.whatsapp}
             />
             <p className={styles.ayuda}>Solo para fines administrativos</p>
             {errorDe('whatsapp')}
@@ -485,6 +489,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
                     }
                   }}
                   aria-invalid={invalido('hinchaDe')}
+                  maxLength={LARGO.busqueda}
                 />
                 {clubes.length > 0 && (
                   <div className={styles.resultados}>
@@ -511,6 +516,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
             <input
               id="idolo" className={styles.input} placeholder="Ej: Messi, Maradona, Riquelme..."
               value={d.idolo} onChange={e => set('idolo', e.target.value)}
+              maxLength={LARGO.idolo}
             />
           </div>
         </div>
@@ -572,6 +578,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
                 autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 value={d.redes[r.key] ?? ''}
                 onChange={e => set('redes', { ...d.redes, [r.key]: e.target.value })}
+                maxLength={LARGO.red}
               />
             </div>
           ))}
@@ -698,6 +705,7 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
                 value={password}
                 onChange={e => { setPassword(e.target.value); if (error?.campo === 'password') setError(null) }}
                 aria-invalid={invalido('password')}
+                maxLength={LARGO.password}
               />
               <button
                 type="button" className={styles.ojo} onClick={() => setVerPassword(v => !v)}

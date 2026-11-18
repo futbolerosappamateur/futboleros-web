@@ -8,6 +8,7 @@ import { TERMINOS_VERSION } from '@/lib/terminos'
 import Footer from '../components/Footer'
 import BotonGoogle from '../components/BotonGoogle'
 import styles from '../auth.module.css'
+import { LARGO } from '@/lib/limites'
 
 export default function Registro() {
   const [email, setEmail] = useState('')
@@ -57,6 +58,7 @@ export default function Registro() {
               onChange={e => setNombre(e.target.value)}
               required
               autoComplete="name"
+              maxLength={LARGO.nombre}
             />
           </div>
           <div className={styles.field}>
@@ -68,6 +70,7 @@ export default function Registro() {
               onChange={e => setEmail(e.target.value)}
               required
               autoComplete="email"
+              maxLength={LARGO.email}
             />
           </div>
           <div className={styles.field}>
@@ -80,6 +83,7 @@ export default function Registro() {
               required
               minLength={6}
               autoComplete="new-password"
+              maxLength={LARGO.password}
             />
           </div>
           <label className={styles.casilla}>

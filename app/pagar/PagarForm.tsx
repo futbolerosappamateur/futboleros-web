@@ -5,6 +5,7 @@ import PlanButtons from '../plan10/PlanButtons'
 import { PRECIOS, pesos, type TipoPlan } from '@/lib/plan10'
 import base from '../plan10/plan10.module.css'
 import styles from './pagar.module.css'
+import { LARGO } from '@/lib/limites'
 
 type Props = {
   codigo: string | null
@@ -115,6 +116,7 @@ export default function PagarForm({ codigo, tipoInicial, email, debitoActivo, es
               value={emailMp}
               onChange={e => setEmailMp(e.target.value)}
               autoComplete="email"
+              maxLength={LARGO.email}
             />
             <p className={styles.hint}>
               Tiene que ser el mismo con el que entrás a Mercado Pago; si no, Mercado Pago no te deja suscribirte.
