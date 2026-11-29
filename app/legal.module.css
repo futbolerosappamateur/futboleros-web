@@ -65,3 +65,7 @@
   .page { padding-top: 136px; }
   .inner { padding-top: 24px; }
 }
+
+/* Abierta desde la app (?app=1): sin encabezado ni pie, así que el texto arranca arriba */
+.page.pageApp { padding-top: 0; }
+.pageApp .inner { padding-top: 32px; }

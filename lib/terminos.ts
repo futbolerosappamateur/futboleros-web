@@ -1,6 +1,7 @@
 // Versión vigente de los Términos y Condiciones y de la Política de Privacidad (la "Última actualización"
 // de /terminos y /privacidad). Si cambian los textos, subirla acá y en utils/terminos.js de la app.
-export const TERMINOS_VERSION = '2026-10'
+// 2026-11: el Plan 10 se contrata solo en la web; la app de Android no vende ni lleva a pagar
+export const TERMINOS_VERSION = '2026-11'
 
 // Desde cuándo una cuenta sin los textos aceptados tiene que aceptarlos antes de seguir: las que se crean con
 // Google (las de email los aceptan en el registro). A las cuentas de antes todavía no se les pide; se les va a

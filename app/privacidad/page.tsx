@@ -37,7 +37,7 @@ Futboleros no venderá datos personales a terceros. Los datos podrán compartirs
 - Cuando sea necesario para prestar el servicio.
 - Por requerimiento legal.
 - Con proveedores tecnológicos que colaboren en la operación de la plataforma (incluyendo infraestructura en la nube, servicios de notificaciones y generación de imágenes por inteligencia artificial).
-- Con el proveedor de pagos (actualmente Mercado Pago) cuando el usuario contrate el Plan 10, en la medida necesaria para procesar la suscripción.
+- Con el proveedor de pagos (actualmente Mercado Pago) cuando el usuario contrate el Plan 10 desde el sitio web, en la medida necesaria para procesar la suscripción. La aplicación para Android no procesa pagos: solo consulta el estado del plan asociado a la cuenta del usuario para habilitar sus beneficios.
 
 Los datos podrán ser almacenados y procesados en servidores ubicados fuera de la República Argentina. Dichas transferencias se realizan con proveedores que aplican estándares adecuados de seguridad y protección de datos.
 
@@ -88,16 +88,20 @@ function parseSections(texto: string) {
   })
 }
 
-export default function Privacidad() {
+// Desde la app (?app=1): sin el encabezado, el pie ni «Inicio», que llevan al Plan 10 y al pago. Google Play pide
+// que lo que se abre desde la app no termine en un pago (futboleros/utils/plataforma.js). No es una decisión de
+// seguridad: sin el parámetro se ve la página común del sitio
+export default async function Privacidad({ searchParams }: { searchParams: Promise<{ app?: string }> }) {
+  const desdeApp = (await searchParams).app === '1'
   const sections = parseSections(TEXTO)
   return (
     <>
-      <Header darkLinks />
-      <main className={styles.page}>
+      {!desdeApp && <Header darkLinks />}
+      <main className={desdeApp ? `${styles.page} ${styles.pageApp}` : styles.page}>
         <div className={styles.inner}>
-          <BackLink href="/" className={styles.back}>Inicio</BackLink>
+          {!desdeApp && <BackLink href="/" className={styles.back}>Inicio</BackLink>}
           <h1 className={styles.title}>POLÍTICA DE PRIVACIDAD</h1>
-          <p className={styles.updated}>Última actualización: Octubre de 2026</p>
+          <p className={styles.updated}>Última actualización: Noviembre de 2026</p>
           {sections.map(s => (
             <div key={s.key} className={styles.section}>
               {s.title && <h2 className={styles.sectionTitle}>{s.title}</h2>}
@@ -106,7 +110,7 @@ export default function Privacidad() {
           ))}
         </div>
       </main>
-      <Footer />
+      {!desdeApp && <Footer />}
     </>
   )
 }

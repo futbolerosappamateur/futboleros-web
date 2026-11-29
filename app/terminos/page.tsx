@@ -22,11 +22,13 @@ Futboleros es una plataforma digital destinada a la organización, gestión y se
 
 Futboleros ofrece un plan de suscripción pago denominado Plan 10 que otorga acceso a funcionalidades adicionales dentro de la plataforma.
 
-El costo, las condiciones y los beneficios del plan podrán ser consultados dentro de la aplicación y están sujetos a modificaciones. Futboleros comunicará los cambios con anticipación razonable.
+El costo, las condiciones y los beneficios del plan podrán ser consultados en el sitio web oficial de Futboleros (los beneficios, también dentro de la aplicación) y están sujetos a modificaciones. Futboleros comunicará los cambios con anticipación razonable.
 
-El pago de la suscripción se realiza a través del proveedor de pagos habilitado (actualmente Mercado Pago). Al suscribirse, el usuario acepta también las condiciones de uso y privacidad del proveedor de pagos correspondiente.
+El Plan 10 se contrata únicamente desde el sitio web oficial de Futboleros. El pago de la suscripción se realiza a través del proveedor de pagos habilitado (actualmente Mercado Pago). Al suscribirse, el usuario acepta también las condiciones de uso y privacidad del proveedor de pagos correspondiente.
 
-El usuario podrá cancelar su suscripción en cualquier momento desde la aplicación. La cancelación tendrá efecto al cierre del período de facturación vigente, conservándose el acceso hasta dicha fecha. Futboleros no efectúa reembolsos por períodos parciales de suscripción ya abonados, salvo que la legislación aplicable disponga lo contrario.
+La aplicación para Android permite acceder a los beneficios del Plan 10 contratado previamente desde el sitio web, iniciando sesión con la misma cuenta. La aplicación no procesa compras ni redirige a sistemas de pago externos para contratar el plan.
+
+El usuario podrá cancelar su suscripción en cualquier momento desde el sitio web oficial de Futboleros. La cancelación tendrá efecto al cierre del período de facturación vigente, conservándose el acceso hasta dicha fecha. Futboleros no efectúa reembolsos por períodos parciales de suscripción ya abonados, salvo que la legislación aplicable disponga lo contrario.
 
 3. Registro de usuarios
 
@@ -125,16 +127,20 @@ function parseSections(texto: string) {
   })
 }
 
-export default function Terminos() {
+// Desde la app (?app=1): sin el encabezado, el pie ni «Inicio», que llevan al Plan 10 y al pago. Google Play pide
+// que lo que se abre desde la app no termine en un pago (futboleros/utils/plataforma.js). No es una decisión de
+// seguridad: sin el parámetro se ve la página común del sitio
+export default async function Terminos({ searchParams }: { searchParams: Promise<{ app?: string }> }) {
+  const desdeApp = (await searchParams).app === '1'
   const sections = parseSections(TEXTO)
   return (
     <>
-      <Header darkLinks />
-      <main className={styles.page}>
+      {!desdeApp && <Header darkLinks />}
+      <main className={desdeApp ? `${styles.page} ${styles.pageApp}` : styles.page}>
         <div className={styles.inner}>
-          <BackLink href="/" className={styles.back}>Inicio</BackLink>
+          {!desdeApp && <BackLink href="/" className={styles.back}>Inicio</BackLink>}
           <h1 className={styles.title}>TÉRMINOS Y CONDICIONES</h1>
-          <p className={styles.updated}>Última actualización: Octubre de 2026</p>
+          <p className={styles.updated}>Última actualización: Noviembre de 2026</p>
           {sections.map(s => (
             <div key={s.key} className={styles.section}>
               {s.title && <h2 className={styles.sectionTitle}>{s.title}</h2>}
@@ -143,7 +149,7 @@ export default function Terminos() {
           ))}
         </div>
       </main>
-      <Footer />
+      {!desdeApp && <Footer />}
     </>
   )
 }
