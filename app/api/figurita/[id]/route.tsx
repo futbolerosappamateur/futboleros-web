@@ -146,9 +146,13 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const supabase = createServiceClient()
 
     // Perfil privado: la figurita solo la ven los usuarios con cuenta
-    const { data: dueno } = await supabase.from('perfiles').select('perfil_publico').eq('id', id).maybeSingle()
+    const { data: dueno } = await supabase.from('perfiles').select('perfil_publico, es_pro').eq('id', id).maybeSingle()
     const publica = !!dueno?.perfil_publico
     if (!publica && !(await hayUsuario())) {
+      return new Response('Not found', { status: 404 })
+    }
+    // Sin Plan 10 la figurita no se muestra, tampoco las del historial (?f=). No se borra: vuelve con el plan
+    if (!dueno?.es_pro) {
       return new Response('Not found', { status: 404 })
     }
 

@@ -9,11 +9,13 @@ import Footer from '../components/Footer'
 import BotonGoogle from '../components/BotonGoogle'
 import styles from '../auth.module.css'
 import { LARGO } from '@/lib/limites'
+import { EDAD_MINIMA, edadDesde, fechaNacimientoValida } from '@/lib/edad'
 
 export default function Registro() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [nombre, setNombre] = useState('')
+  const [fechaNacimiento, setFechaNacimiento] = useState('')
   const [newsletter, setNewsletter] = useState(false)
   const [acepta, setAcepta] = useState(false)
   const [error, setError] = useState('')
@@ -23,6 +25,15 @@ export default function Registro() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    // Futboleros es para mayores de 13: la fecha pasa al perfil (handle_new_user) y decide si puede ser público
+    if (!fechaNacimientoValida(fechaNacimiento)) {
+      setError('Ingresá tu fecha de nacimiento.')
+      return
+    }
+    if ((edadDesde(fechaNacimiento) ?? 0) < EDAD_MINIMA) {
+      setError(`Futboleros es para mayores de ${EDAD_MINIMA} años.`)
+      return
+    }
     startTransition(async () => {
       const supabase = createClient()
       const { error } = await supabase.auth.signUp({
@@ -30,7 +41,7 @@ export default function Registro() {
         password,
         // newsletter y la versión de los textos aceptados viajan en los datos de la cuenta: el perfil se crea
         // después (supabase/newsletter.sql y terminos_y_solicitudes.sql)
-        options: { data: { nombre_completo: nombre, newsletter, terminos_version: TERMINOS_VERSION } },
+        options: { data: { nombre_completo: nombre, newsletter, terminos_version: TERMINOS_VERSION, fecha_nacimiento: fechaNacimiento } },
       })
       if (error) {
         setError(error.message)
@@ -84,6 +95,20 @@ export default function Registro() {
               minLength={6}
               autoComplete="new-password"
               maxLength={LARGO.password}
+            />
+          </div>
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="fechaNacimiento">FECHA DE NACIMIENTO</label>
+            <input
+              id="fechaNacimiento"
+              className={styles.input}
+              type="date"
+              min="1920-01-01"
+              max={new Date().toISOString().slice(0, 10)}
+              value={fechaNacimiento}
+              onChange={e => setFechaNacimiento(e.target.value)}
+              required
+              autoComplete="bday"
             />
           </div>
           <label className={styles.casilla}>

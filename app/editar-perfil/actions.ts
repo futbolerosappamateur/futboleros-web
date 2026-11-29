@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { MAX_CARACTERISTICAS, REDES, TALLES } from '@/lib/perfil-opciones'
+import { EDAD_MINIMA, MAYORIA_DE_EDAD, edadDesde } from '@/lib/edad'
 
 export type DatosPerfil = {
   nombre: string
@@ -78,6 +79,10 @@ export async function guardarPerfil(d: DatosPerfil): Promise<ResultadoGuardar> {
   ) {
     return { error: 'Ingresá una fecha de nacimiento real.', campo: 'fechaNacimiento' }
   }
+  const edad = edadDesde(d.fechaNacimiento) ?? 0
+  if (edad < EDAD_MINIMA) {
+    return { error: `Futboleros es para mayores de ${EDAD_MINIMA} años.`, campo: 'fechaNacimiento' }
+  }
 
   const altura = parseInt(d.altura, 10)
   if (isNaN(altura) || altura < 100 || altura > 250) {
@@ -134,7 +139,8 @@ export async function guardarPerfil(d: DatosPerfil): Promise<ResultadoGuardar> {
     nombre_camiseta: d.nombreCamiseta.trim().slice(0, 20) || null,
     numero_camiseta: numeroCamiseta ? parseInt(numeroCamiseta, 10) : null,
     domicilio: d.domicilio.trim().slice(0, 150) || null,
-    perfil_publico: d.perfilPublico === true,
+    // Menores de 18: nunca público (la base también lo fuerza)
+    perfil_publico: d.perfilPublico === true && edad >= MAYORIA_DE_EDAD,
     actualizado_en: new Date().toISOString(),
   })
 

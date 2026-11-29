@@ -12,6 +12,7 @@ import { guardarFondo, guardarFoto, guardarPerfil, type DatosPerfil } from './ac
 import RecortarFoto from './RecortarFoto'
 import styles from './editar.module.css'
 import { LARGO } from '@/lib/limites'
+import { MAYORIA_DE_EDAD, edadDesde } from '@/lib/edad'
 
 export type PerfilEditable = {
   id: string
@@ -281,6 +282,9 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
   }
 
   const anioMax = new Date().getFullYear() - 5
+  // Menor de 18 según la fecha cargada: el perfil no puede ser público (la base también lo fuerza)
+  const edadCargada = edadDesde(d.fechaNacimiento)
+  const esMenorDeEdad = edadCargada !== null && edadCargada < MAYORIA_DE_EDAD
   const volverA = perfil ? `/jugadores/${perfil.username ?? perfil.id}` : '/'
 
   return (
@@ -592,12 +596,15 @@ export default function EditarPerfilForm({ userId, perfil, fondoUrl, tienePasswo
           <span className={styles.switchTexto}>
             <span className={styles.switchTitulo}>Perfil público en la web</span>
             <span className={styles.ayuda}>
-              Cualquiera puede ver tu perfil en la web, aunque no tenga cuenta. Apagado, solo lo ven los jugadores registrados.
+              {esMenorDeEdad
+                ? `Los perfiles de menores de ${MAYORIA_DE_EDAD} años solo los ven los jugadores registrados.`
+                : 'Cualquiera puede ver tu perfil en la web, aunque no tenga cuenta. Apagado, solo lo ven los jugadores registrados.'}
             </span>
           </span>
           <input
             type="checkbox" role="switch" className={styles.switchInput}
-            checked={d.perfilPublico} onChange={e => set('perfilPublico', e.target.checked)}
+            checked={d.perfilPublico && !esMenorDeEdad} disabled={esMenorDeEdad}
+            onChange={e => set('perfilPublico', e.target.checked)}
           />
           <span className={styles.switch} aria-hidden="true" />
         </label>

@@ -30,9 +30,13 @@ La aplicación para Android permite acceder a los beneficios del Plan 10 contrat
 
 El usuario podrá cancelar su suscripción en cualquier momento desde el sitio web oficial de Futboleros. La cancelación tendrá efecto al cierre del período de facturación vigente, conservándose el acceso hasta dicha fecha. Futboleros no efectúa reembolsos por períodos parciales de suscripción ya abonados, salvo que la legislación aplicable disponga lo contrario.
 
+Si el Plan 10 vence o se cancela, el usuario no pierde su figurita, su galería de figuritas ni sus testimonios: dejan de mostrarse mientras no tenga el plan y vuelven a verse si lo contrata de nuevo.
+
 3. Registro de usuarios
 
 Para acceder a determinadas funcionalidades será necesario crear una cuenta. El usuario declara que la información proporcionada es veraz, completa y actualizada. Cada usuario será responsable de mantener la confidencialidad de sus credenciales de acceso.
+
+Para registrarse hay que tener al menos 13 años. Los menores de 18 años deben contar con la autorización de sus padres o representantes legales, que son responsables por el uso que hagan de la plataforma.
 
 4. Conducta del usuario
 
@@ -43,6 +47,8 @@ Los usuarios se comprometen a:
 - No suplantar la identidad de terceros.
 
 Futboleros podrá suspender o eliminar cuentas que incumplan estas normas.
+
+Desde la aplicación, cada usuario puede bloquear a otro (deja de recibir sus mensajes y avisos) y denunciar perfiles, figuritas y conductas. Futboleros revisa las denuncias y puede quitar contenido o figuritas, o suspender o eliminar cuentas.
 
 4.1 Visibilidad del perfil
 

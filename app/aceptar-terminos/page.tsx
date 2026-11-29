@@ -22,7 +22,7 @@ export default async function AceptarTerminos({ searchParams }: { searchParams: 
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`)
 
   const { data: perfil, error } = await supabase
-    .from('perfiles').select('terminos_version').eq('id', user.id).maybeSingle()
+    .from('perfiles').select('terminos_version, fecha_nacimiento').eq('id', user.id).maybeSingle()
   // Sin la columna (todavía no se corrió supabase/terminos_y_solicitudes.sql) no hay dónde guardarlo: sigue
   if (error || !necesitaAceptarTerminos(user.created_at, perfil?.terminos_version ?? user.user_metadata?.terminos_version)) {
     redirect(next)
@@ -33,7 +33,8 @@ export default async function AceptarTerminos({ searchParams }: { searchParams: 
       <div className={styles.page}>
         <div className={styles.card}>
           <h1 className={styles.title}>UN PASO MÁS</h1>
-          <AceptarForm next={next} />
+          {/* Google no manda la fecha de nacimiento: se pide acá (mínimo 13 años) */}
+          <AceptarForm next={next} pedirFecha={!perfil?.fecha_nacimiento} />
         </div>
       </div>
       <Footer />

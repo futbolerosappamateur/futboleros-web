@@ -7,6 +7,7 @@ const PANEL = [
   { href: '/admin/usuarios', texto: 'USUARIOS' },
   { href: '/admin/grupos', texto: 'GRUPOS' },
   { href: '/admin/sorteos', texto: 'SORTEOS' },
+  { href: '/admin/reportes', texto: 'DENUNCIAS' },
 ]
 const WEB = [
   { href: '/admin/slides', texto: 'SLIDES' },

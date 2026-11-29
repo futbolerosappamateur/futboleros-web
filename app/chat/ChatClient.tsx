@@ -394,10 +394,12 @@ export default function ChatClient({ userId }: { userId: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mensajeId: real.id }),
       }).catch(() => {})
-    } catch {
+    } catch (e) {
       setMensajes(prev => prev.filter(m => m.id !== tempId))
-      setTexto(valor)
-      setError('No se pudo enviar el mensaje. Probá de nuevo.')
+      // Con un bloqueo entre los dos la base rechaza el mensaje (futboleros/supabase/produccion_seguridad.sql)
+      const bloqueado = String((e as { message?: string } | null)?.message ?? '').includes('bloqueado')
+      if (!bloqueado) setTexto(valor)
+      setError(bloqueado ? 'No podés enviarle mensajes a este jugador.' : 'No se pudo enviar el mensaje. Probá de nuevo.')
     } finally {
       setEnviando(false)
     }

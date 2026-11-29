@@ -6,10 +6,13 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { aceptarTerminos } from './actions'
 import styles from '../auth.module.css'
+import { EDAD_MINIMA, edadDesde, fechaNacimientoValida } from '@/lib/edad'
 
-// next: a dónde seguir después de aceptar (ya validada en page.tsx)
-export default function AceptarForm({ next }: { next: string }) {
+// next: a dónde seguir después de aceptar (ya validada en page.tsx). pedirFecha: el perfil no tiene fecha de
+// nacimiento (las cuentas de Google no la traen)
+export default function AceptarForm({ next, pedirFecha }: { next: string; pedirFecha: boolean }) {
   const [acepta, setAcepta] = useState(false)
+  const [fechaNacimiento, setFechaNacimiento] = useState('')
   const [error, setError] = useState('')
   const [isPending, startTransition] = useTransition()
   const router = useRouter()
@@ -17,8 +20,12 @@ export default function AceptarForm({ next }: { next: string }) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    if (pedirFecha) {
+      if (!fechaNacimientoValida(fechaNacimiento)) { setError('Ingresá tu fecha de nacimiento.'); return }
+      if ((edadDesde(fechaNacimiento) ?? 0) < EDAD_MINIMA) { setError(`Futboleros es para mayores de ${EDAD_MINIMA} años.`); return }
+    }
     startTransition(async () => {
-      const resultado = await aceptarTerminos()
+      const resultado = await aceptarTerminos(pedirFecha ? fechaNacimiento : undefined)
       if ('error' in resultado) {
         setError(resultado.error)
         return
@@ -42,6 +49,16 @@ export default function AceptarForm({ next }: { next: string }) {
       <p className={styles.aviso}>
         Para usar Futboleros tenés que aceptar los Términos y Condiciones y la Política de Privacidad.
       </p>
+      {pedirFecha && (
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor="fechaNacimiento">FECHA DE NACIMIENTO</label>
+          <input
+            id="fechaNacimiento" className={styles.input} type="date" min="1920-01-01"
+            max={new Date().toISOString().slice(0, 10)}
+            value={fechaNacimiento} onChange={e => setFechaNacimiento(e.target.value)} required autoComplete="bday"
+          />
+        </div>
+      )}
       <label className={styles.casilla}>
         <input type="checkbox" checked={acepta} onChange={e => setAcepta(e.target.checked)} required />
         <span>
