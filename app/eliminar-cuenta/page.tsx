@@ -63,7 +63,7 @@ export default function EliminarCuenta() {
 - Los testimonios que escribiste y los que te escribieron.
 - Tus notificaciones.
 
-Si tenés el débito automático del Plan 10, se da de baja antes de borrar la cuenta: no se te cobra más.`}
+Si tenés el débito automático del Plan 10, se da de baja antes de borrar la cuenta: no se te cobra más. Si el Plan 10 lo pagás dentro de la app con Google Play, cancelalo en Google Play (Pagos y suscripciones → Suscripciones) antes de borrar la cuenta: borrarla no cancela la suscripción.`}
             </p>
           </div>
 

@@ -11,3 +11,10 @@ export const DESCUENTO_ANUAL = Math.round((AHORRO_ANUAL / (PRECIOS.mensual * 12)
 
 // $24.360: a mano y no con toLocaleString, para que el servidor y el navegador escriban lo mismo
 export const pesos = (n: number) => `$${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`
+
+// Plan 10 pagado dentro de la app de Android con Google Play (a través de RevenueCat, desde la v296 de la app):
+// se gestiona y se da de baja en Google Play, no acá
+export const SUSCRIPCIONES_EN_PLAY = 'https://play.google.com/store/account/subscriptions?package=com.futboleros.app'
+
+// Los nombres que guarda suscripciones_tienda (los de RevenueCat), como se los muestra
+export const nombreTienda = (tienda: string | null) => (tienda === 'APP_STORE' ? 'App Store' : 'Google Play')

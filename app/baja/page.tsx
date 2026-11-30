@@ -7,6 +7,8 @@ import SolicitudForm from '../components/SolicitudForm'
 import PagarForm from '../pagar/PagarForm'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
+import { nombreTienda, SUSCRIPCIONES_EN_PLAY } from '@/lib/plan10'
+import { suscripcionDeTienda, type SuscripcionTienda } from '@/lib/plan10-servidor'
 import styles from '../legal.module.css'
 import consumidor from '../consumidor.module.css'
 
@@ -24,13 +26,16 @@ export default async function Baja() {
   let nombre = ''
   let debitoActivo = false
   let vence: string | null = null
+  let tienda: SuscripcionTienda | null = null
   if (user) {
     // Con service role: las tablas de pagos no tienen políticas
     const service = createServiceClient()
-    const [{ data: perfil }, { data: suscripcion }] = await Promise.all([
+    const [{ data: perfil }, { data: suscripcion }, enTienda] = await Promise.all([
       service.from('perfiles').select('nombre, plan_vence').eq('id', user.id).maybeSingle(),
       service.from('suscripciones_plan10').select('estado').eq('usuario_id', user.id).maybeSingle(),
+      suscripcionDeTienda(user.id),
     ])
+    tienda = enTienda
     nombre = perfil?.nombre ?? ''
     debitoActivo = suscripcion?.estado === 'authorized'
     // La fecha se escribe acá y no en el navegador, para que no cambie con la zona horaria
@@ -59,6 +64,19 @@ export default async function Baja() {
             <div className={consumidor.panel}>
               <PagarForm codigo={null} tipoInicial="mensual" email={user?.email ?? null} debitoActivo esPro vence={vence} />
             </div>
+          ) : tienda ? (
+            // Pagado dentro de la app con Google Play: la baja se hace en la tienda, donde se contrató
+            <>
+              <p className={consumidor.estado}>
+                Tu Plan 10 se paga por {nombreTienda(tienda.tienda)}: la baja se hace ahí, en Pagos y suscripciones →
+                Suscripciones. No se te cobra más y seguís con Plan 10 hasta que termine el mes que ya pagaste.
+              </p>
+              {tienda.tienda !== 'APP_STORE' && (
+                <a href={SUSCRIPCIONES_EN_PLAY} className={consumidor.boton} target="_blank" rel="noopener noreferrer">
+                  IR A GOOGLE PLAY
+                </a>
+              )}
+            </>
           ) : (
             <>
               {user ? (

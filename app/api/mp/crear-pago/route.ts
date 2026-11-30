@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { PRECIOS, esTipoPlan } from '@/lib/plan10'
-import { BASE_URL, mp, pagadorDe } from '@/lib/plan10-servidor'
+import { PRECIOS, esTipoPlan, nombreTienda } from '@/lib/plan10'
+import { BASE_URL, mp, pagadorDe, suscripcionDeTienda } from '@/lib/plan10-servidor'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -13,6 +13,13 @@ export async function POST(req: NextRequest) {
   const pagador = await pagadorDe(c)
   if (!pagador) {
     return NextResponse.json({ error: 'El link de pago venció. Volvé a abrirlo desde la app o entrá a la web.' }, { status: 401 })
+  }
+
+  // Si ya paga el plan en una tienda (/pagar no le muestra los botones, pero por las dudas), no se le cobra dos veces
+  const tienda = await suscripcionDeTienda(pagador.id)
+  if (tienda) {
+    const nombre = nombreTienda(tienda.tienda)
+    return NextResponse.json({ error: `Tu Plan 10 ya se paga por ${nombre}. Lo gestionás desde ${nombre}.` }, { status: 409 })
   }
 
   try {
