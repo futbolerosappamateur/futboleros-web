@@ -381,7 +381,8 @@ function ciudad(ctx: CanvasRenderingContext2D, v: Vista, distancia: number, fija
 
 // ---- Lugares de Buenos Aires ----
 // La tira de edificios tiene una plaza, y cada vez que pasa (cada 437 m) trae el lugar conocido que
-// sigue, en orden: en 2500 m se ve cada uno una vez. Van iluminados, como de noche.
+// sigue, en orden. En los 2000 m de la carrera se ven los cinco primeros: el Planetario aparece recién a
+// unos 2100 m. Van iluminados, como de noche.
 
 interface Hito {
   ancho: number
