@@ -26,7 +26,7 @@ export async function mp(
 
 export type SuscripcionTienda = { tienda: string | null; renueva: boolean; vence: string | null }
 
-// Plan 10 que se paga en una tienda (Google Play; más adelante, Apple). Lo mantiene al día el webhook de RevenueCat
+// Plan 10 que se paga en una tienda (Google Play o el App Store). Lo mantiene al día el webhook de RevenueCat
 // (futboleros/supabase/functions/revenuecat-webhook) en suscripciones_tienda, que no tiene políticas: solo el
 // servidor. Con una activa, la web no cobra por Mercado Pago: sería pagar dos veces el mismo plan
 export async function suscripcionDeTienda(usuarioId: string): Promise<SuscripcionTienda | null> {

@@ -73,7 +73,7 @@
 .pagarBtn:hover { background-color: var(--gold-light); }
 .pagarBtn:disabled { opacity: 0.6; cursor: default; }
 
-/* El link a Google Play para quien paga el plan ahí, con la forma del botón de pagar */
+/* El link a la tienda (Google Play o el App Store) para quien paga el plan ahí, con la forma del botón de pagar */
 .tiendaBtn {
   text-align: center;
   text-decoration: none;

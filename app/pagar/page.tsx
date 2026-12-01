@@ -5,7 +5,7 @@ import Header from '../components/Header'
 import Footer from '../components/Footer'
 import BackLink from '../components/BackLink'
 import { createServiceClient } from '@/lib/supabase/service'
-import { esTipoPlan, nombreTienda, SUSCRIPCIONES_EN_PLAY } from '@/lib/plan10'
+import { esTipoPlan, gestionEnTienda } from '@/lib/plan10'
 import { pagadorDe, suscripcionDeTienda } from '@/lib/plan10-servidor'
 import PagarForm from './PagarForm'
 import base from '../plan10/plan10.module.css'
@@ -51,27 +51,26 @@ export default async function Pagar({ searchParams }: { searchParams: Promise<{ 
     subtitulo = `Cuenta: ${perfil?.nombre?.trim() || pagador.email || ''}`
 
     if (tienda) {
-      // Pagado dentro de la app con Google Play: acá no se cobra ni se da de baja, se hace en la tienda
+      // Pagado dentro de la app con la tienda del celular (Google Play o el App Store): acá no se cobra ni se da de
+      // baja, se hace en la tienda
       pagaEnTienda = true
-      const nombre = nombreTienda(tienda.tienda)
+      const gestion = gestionEnTienda(tienda.tienda)
       const venceTienda = fecha(tienda.vence)
       contenido = (
         <div className={styles.panel}>
           <p className={styles.estado}>
-            Tu Plan 10 se paga por <strong>{nombre}</strong>
+            Tu Plan 10 se paga por <strong>{gestion.nombre}</strong>
             {venceTienda && (tienda.renueva
               ? <> y se renueva el <strong>{venceTienda}</strong></>
               : <> y sigue hasta el <strong>{venceTienda}</strong>, sin renovarse</>)}
             .
           </p>
           <p className={styles.hint}>
-            Para darlo de baja o cambiar el medio de pago, entrá a {nombre}: Pagos y suscripciones → Suscripciones.
+            Para darlo de baja o cambiar el medio de pago, {gestion.donde}.
           </p>
-          {tienda.tienda !== 'APP_STORE' && (
-            <a href={SUSCRIPCIONES_EN_PLAY} className={`${styles.pagarBtn} ${styles.tiendaBtn}`} target="_blank" rel="noopener noreferrer">
-              GESTIONAR EN GOOGLE PLAY
-            </a>
-          )}
+          <a href={gestion.url} className={`${styles.pagarBtn} ${styles.tiendaBtn}`} target="_blank" rel="noopener noreferrer">
+            {gestion.boton}
+          </a>
         </div>
       )
     } else {

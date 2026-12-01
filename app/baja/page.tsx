@@ -7,7 +7,7 @@ import SolicitudForm from '../components/SolicitudForm'
 import PagarForm from '../pagar/PagarForm'
 import { createClient } from '@/lib/supabase/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import { nombreTienda, SUSCRIPCIONES_EN_PLAY } from '@/lib/plan10'
+import { gestionEnTienda } from '@/lib/plan10'
 import { suscripcionDeTienda, type SuscripcionTienda } from '@/lib/plan10-servidor'
 import styles from '../legal.module.css'
 import consumidor from '../consumidor.module.css'
@@ -43,6 +43,8 @@ export default async function Baja() {
       ? new Date(perfil.plan_vence).toLocaleDateString('es-AR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' })
       : null
   }
+  // Pagado en una tienda: dónde se da de baja
+  const gestion = tienda ? gestionEnTienda(tienda.tienda) : null
 
   return (
     <>
@@ -64,18 +66,17 @@ export default async function Baja() {
             <div className={consumidor.panel}>
               <PagarForm codigo={null} tipoInicial="mensual" email={user?.email ?? null} debitoActivo esPro vence={vence} />
             </div>
-          ) : tienda ? (
-            // Pagado dentro de la app con Google Play: la baja se hace en la tienda, donde se contrató
+          ) : gestion ? (
+            // Pagado dentro de la app con la tienda del celular (Google Play o el App Store): la baja se hace en la
+            // tienda, donde se contrató
             <>
               <p className={consumidor.estado}>
-                Tu Plan 10 se paga por {nombreTienda(tienda.tienda)}: la baja se hace ahí, en Pagos y suscripciones →
-                Suscripciones. No se te cobra más y seguís con Plan 10 hasta que termine el mes que ya pagaste.
+                Tu Plan 10 se paga por {gestion.nombre}: la baja se hace ahí, {gestion.camino}. No se te cobra más y
+                seguís con Plan 10 hasta que termine el período que ya pagaste.
               </p>
-              {tienda.tienda !== 'APP_STORE' && (
-                <a href={SUSCRIPCIONES_EN_PLAY} className={consumidor.boton} target="_blank" rel="noopener noreferrer">
-                  IR A GOOGLE PLAY
-                </a>
-              )}
+              <a href={gestion.url} className={consumidor.boton} target="_blank" rel="noopener noreferrer">
+                {gestion.boton}
+              </a>
             </>
           ) : (
             <>
