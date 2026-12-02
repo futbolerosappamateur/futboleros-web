@@ -31,6 +31,7 @@ export interface EstadoGambeta {
   grupo: number | null     // el grupo que recibe sus puntos
   grupos: GrupoGambeta[]   // los suyos, con lo que lleva juntado cada uno
   tope: number
+  vidasLibres?: boolean    // prueba: las cuentas del panel juegan sin límite (supabase/gambeta_vidas_libres.sql)
 }
 
 // Lo que se manda a la base al terminar (la base vuelve a calcular los puntos y revisa que se puedan hacer)
@@ -603,7 +604,16 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 <img src="/juego/app/laurel-der.webp" alt="" className={styles.laurelBoton} />
               </Link>
             )}
-            <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
+            {/* Vidas libres (prueba): una vez guardada, se puede volver a jugar. La base borra la partida anterior al
+                arrancar, por eso no se ofrece mientras se guarda */}
+            {estado.vidasLibres && guardado?.estado !== 'guardando' && (
+              <button className={styles.jugar} onClick={() => { juegoRef.current = nuevoJuego(fecha); setPantalla('inicio') }}>
+                Jugar de nuevo
+              </button>
+            )}
+            <p className={styles.nota}>
+              {estado.vidasLibres ? 'Modo de prueba: vidas libres.' : 'Volvé mañana: a la medianoche cambia el recorrido.'}
+            </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
           </div>
