@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
 import styles from './juego.module.css'
 import {
   nuevoJuego, avanzar, apretarSalto, soltarSalto, apretarGambeta, apretarCaño, patear, metros, puntos, hizoGol,
@@ -339,8 +340,8 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
       }
       // En las pantallas, Espacio o Enter equivalen al botón (si el botón o el selector del grupo tienen el foco, lo
       // resuelven ellos). Desde el final no se vuelve a jugar: hay una sola vida por día
-      if ((e.code === 'Space' || e.code === 'Enter')
-          && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLSelectElement)) {
+      if ((e.code === 'Space' || e.code === 'Enter') && !(e.target instanceof HTMLButtonElement)
+          && !(e.target instanceof HTMLSelectElement) && !(e.target instanceof HTMLAnchorElement)) {
         e.preventDefault()
         if (p === 'pausa') seguir()
         else if (p === 'inicio') jugar()
@@ -452,7 +453,12 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 >
                   {grupos.map((g) => <option key={g.id} value={g.id}>{g.nombre || 'Grupo sin nombre'}</option>)}
                 </select>
-                {grupoElegido && <span className={styles.grupoPuntos}>Lleva {miles(grupoElegido.puntos)} puntos</span>}
+                {grupoElegido && (
+                  <span className={styles.grupoPuntos}>
+                    Lleva {miles(grupoElegido.puntos)} puntos ·{' '}
+                    <Link href={`/gambeta/grupo/${grupoElegido.id}`} className={styles.verGrupo}>ver canjes y ranking</Link>
+                  </span>
+                )}
               </label>
             ) : (
               <p className={styles.nota}>Tus puntos todavía no suman para ningún grupo: sumate a uno para que cuenten.</p>
@@ -518,6 +524,9 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 Reintentar
               </button>
             )}
+            {guardado?.estado === 'ok' && guardado.grupo !== null && (
+              <Link href={`/gambeta/grupo/${guardado.grupo}`} className={`${styles.jugar} ${styles.enlace}`}>Ver el grupo</Link>
+            )}
             <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
           </div>
         </div>
@@ -543,7 +552,10 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               <p className={styles.reglas}>La partida de hoy quedó sin terminar: la vida del día ya se usó.</p>
             )}
             {grupoDeHoy && (
-              <p className={styles.mejor}>{grupoDeHoy.nombre || 'Tu grupo'} lleva {miles(grupoDeHoy.puntos)} puntos.</p>
+              <>
+                <p className={styles.mejor}>{grupoDeHoy.nombre || 'Tu grupo'} lleva {miles(grupoDeHoy.puntos)} puntos.</p>
+                <Link href={`/gambeta/grupo/${grupoDeHoy.id}`} className={`${styles.jugar} ${styles.enlace}`}>Ver el grupo</Link>
+              </>
             )}
             <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
           </div>

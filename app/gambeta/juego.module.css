@@ -412,3 +412,10 @@
   text-align: center;
   text-decoration: none;
 }
+
+/* El link a la página del grupo, dentro del texto chico de la tarjeta de inicio */
+.verGrupo {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: underline;
+}
