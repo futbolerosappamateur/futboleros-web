@@ -21,8 +21,6 @@ type Fila = { usuario_id: string; nombre: string; puntos: number; foto?: string 
 type Ranking = { semana: Fila[]; mes: Fila[]; mesAnterior: Fila | null }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
-const LAUREL_IZQ = '/juego/app/laurel-izq.webp'
-const LAUREL_DER = '/juego/app/laurel-der.webp'
 
 // El mes anterior al de hoy en la Argentina
 function mesAnterior() {
@@ -84,19 +82,15 @@ export default async function GrupoGambeta({ params, searchParams }: {
         <section className={`${styles.tarjeta} ${styles.cabeza} ${escudo ? '' : styles.cabezaSinEscudo}`}>
           {escudo && (
             <div className={styles.escudoMarco}>
-              <img src={LAUREL_IZQ} alt="" className={styles.laurelEscudoIzq} />
               {/* El escudo que hizo La Gambeta (fondo blanco) se funde con el pergamino; una foto común va en un círculo */}
               <img src={escudo} alt="" className={`${styles.escudo} ${escudo.includes('_escudo_') ? styles.escudoGenerado : styles.escudoFoto}`} />
-              <img src={LAUREL_DER} alt="" className={styles.laurelEscudoDer} />
             </div>
           )}
           <div className={styles.info}>
             <p className={`${styles.cintaAzul} ${styles.cintaGambeta} ${firma.className}`}>La Gambeta</p>
             <h1 className={`${styles.nombre} ${titulo.className}`}>{nombre}</h1>
             <div className={styles.placaFila}>
-              <img src={LAUREL_IZQ} alt="" className={styles.laurelChico} />
               <span className={styles.placa}>{miles(canjes.puntos)}</span>
-              <img src={LAUREL_DER} alt="" className={styles.laurelChico} />
             </div>
             <p className={styles.puntosTexto}>puntos para canjear</p>
           </div>
@@ -113,17 +107,13 @@ export default async function GrupoGambeta({ params, searchParams }: {
 
         <section className={styles.tarjeta}>
           <div className={styles.tituloRanking}>
-            <img src={LAUREL_IZQ} alt="" />
             <h2 className={titulo.className}>Ranking</h2>
-            <img src={LAUREL_DER} alt="" />
           </div>
           {ranking.mesAnterior && (
             <div className={styles.insignia}>
               <div className={styles.medalla}>
                 {/* La foto del que ganó el mes; sin foto, Don Fulbio */}
                 <img src={ranking.mesAnterior.foto || '/juego/cara-valio.webp'} alt="" className={styles.medallaFoto} />
-                <img src={LAUREL_IZQ} alt="" className={styles.medallaLaurelIzq} />
-                <img src={LAUREL_DER} alt="" className={styles.medallaLaurelDer} />
               </div>
               <p className={styles.insigniaTexto}>
                 Mejor gambeteador de {mesAnterior()}:

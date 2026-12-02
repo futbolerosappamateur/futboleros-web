@@ -1,5 +1,5 @@
 /* La Gambeta del grupo, con el diseño de diciembre de 2026 (pantallas del usuario): tarjetas de pergamino con las
-   esquinas con fileteado de la app, cintas azules, placa dorada para los puntos y laureles. Las piezas de la app están
+   esquinas con fileteado de la app, cintas azules y placa dorada para los puntos (sin laureles). Las piezas de la app están
    en public/juego/app. Pensada para el celular: también se abre dentro de la app, en un WebView */
 .pagina {
   --navy: #13284a;
@@ -124,40 +124,34 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 8px;
+  padding: 0 2px;
   min-height: 140px;
   border-right: 1.5px solid rgba(160, 120, 50, 0.45);
 }
 
+/* El escudo, sin laureles y un poco más grande (pedido del usuario, 2/12/2026) */
 .escudo {
   position: relative;
-  width: 108px;
-  height: 108px;
+  width: 118px;
+  height: 118px;
   object-fit: contain;
 }
 
-/* El blanco del escudo generado deja ver el pergamino (y los laureles) */
+/* El blanco del escudo generado deja ver el pergamino */
 .escudoGenerado { mix-blend-mode: multiply; }
 
 .escudoFoto {
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   object-fit: cover;
   border: 3px solid var(--oro);
   border-radius: 50%;
 }
 
-/* Laureles a los costados del escudo, de abajo hacia arriba */
-.laurelEscudoIzq,
-.laurelEscudoDer {
-  position: absolute;
-  bottom: 4px;
-  height: 92px;
-  width: auto;
+@media (min-width: 420px) {
+  .escudo { width: 136px; height: 136px; }
+  .escudoFoto { width: 128px; height: 128px; }
 }
-
-.laurelEscudoIzq { left: 2px; }
-.laurelEscudoDer { right: 2px; }
 
 .info { text-align: center; }
 
@@ -184,16 +178,13 @@
 
 .cabezaSinEscudo .nombre { font-size: 32px; }
 
-/* Placa dorada con los puntos, con laureles chicos a los costados */
+/* Placa dorada con los puntos */
 .placaFila {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
   margin-top: 8px;
 }
-
-.laurelChico { height: 30px; width: auto; }
 
 .placa {
   padding: 2px 20px 0;
@@ -487,8 +478,6 @@
   gap: 8px;
 }
 
-.tituloRanking img { height: 40px; width: auto; }
-
 .tituloRanking h2 {
   font-weight: 400;
   font-size: 30px;
@@ -521,17 +510,6 @@
   object-fit: cover;
   background: var(--crema);
 }
-
-.medallaLaurelIzq,
-.medallaLaurelDer {
-  position: absolute;
-  bottom: -4px;
-  height: 46px;
-  width: auto;
-}
-
-.medallaLaurelIzq { left: -12px; }
-.medallaLaurelDer { right: -12px; }
 
 .insigniaTexto {
   padding-left: 12px;
