@@ -20,12 +20,19 @@ type Bloqueo = { puede: false; motivo: 'sin_sesion' | 'sin_acceso'; abierta: boo
 // supabase/gambeta.sql): apagada, la página no existe para nadie; en prueba, solo la juegan las cuentas del panel;
 // abierta, la juega el Plan 10 y a los demás se les dice qué les falta. Sin el SQL corrido (o con cualquier error de
 // la base), como apagada
-export default async function GambetaPage() {
+// Dentro de la app (?app=1, desde /gambeta/entrar) la app ya decidió que se puede jugar: si igual no entra, es la sesión,
+// y se avisa sin links (Google Play no deja llevar al Plan 10 desde la app)
+export default async function GambetaPage({ searchParams }: { searchParams: Promise<{ app?: string }> }) {
+  const enApp = (await searchParams).app === '1'
   const supabase = await createClient()
   const { data, error } = await supabase.rpc('estado_gambeta')
-  if (error || !data) notFound()
+  if (error || !data) {
+    if (enApp) return <Aviso motivo="app" />
+    notFound()
+  }
   const estado = data as EstadoGambeta | Bloqueo
   if (!estado.puede) {
+    if (enApp) return <Aviso motivo="app" />
     if (!estado.abierta) notFound()
     return <Aviso motivo={estado.motivo} />
   }
