@@ -1,9 +1,10 @@
+/* eslint-disable @next/next/no-img-element */
 import type { Metadata, Viewport } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { miles, type CanjesDelGrupo } from '../../canjes'
-import { firma, titulo } from '../../letras'
+import { firma, serif, titulo } from '../../letras'
 import CanjesGrupo from './CanjesGrupo'
 import styles from './grupo.module.css'
 
@@ -16,10 +17,12 @@ export const viewport: Viewport = { themeColor: '#0a1528' }
 
 export const dynamic = 'force-dynamic'
 
-type Fila = { usuario_id: string; nombre: string; puntos: number }
+type Fila = { usuario_id: string; nombre: string; puntos: number; foto?: string | null }
 type Ranking = { semana: Fila[]; mes: Fila[]; mesAnterior: Fila | null }
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+const LAUREL_IZQ = '/juego/app/laurel-izq.webp'
+const LAUREL_DER = '/juego/app/laurel-der.webp'
 
 // El mes anterior al de hoy en la Argentina
 function mesAnterior() {
@@ -59,46 +62,85 @@ export default async function GrupoGambeta({ params }: { params: Promise<{ id: s
   const canjes = data as CanjesDelGrupo
   const ranking = (datosRanking ?? { semana: [], mes: [], mesAnterior: null }) as Ranking
   const nombre = canjes.grupo.nombre?.trim() || 'Tu grupo'
+  const escudo = canjes.grupo.foto
 
   return (
     <main className={styles.pagina}>
       <div className={styles.columna}>
-        <Link href="/gambeta" className={styles.volver}>← Volver al juego</Link>
+        <header className={styles.encabezado}>
+          <Link href="/gambeta" className={styles.volver}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            Volver<span className={styles.volverLargo}> al juego</span>
+          </Link>
+          <span className={styles.logo} role="img" aria-label="Futboleros" />
+        </header>
 
-        <section className={`${styles.tarjeta} ${styles.cabeza}`}>
-          {canjes.grupo.foto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={canjes.grupo.foto} alt="" className={styles.foto} />
-          ) : null}
-          <p className={`${styles.cinta} ${firma.className}`}>La Gambeta</p>
-          <h1 className={`${styles.titulo} ${titulo.className}`}>{nombre}</h1>
-          <p className={styles.puntos}><strong>{miles(canjes.puntos)}</strong> puntos para canjear</p>
-          <p className={styles.nota}>
+        <section className={`${styles.tarjeta} ${styles.cabeza} ${escudo ? '' : styles.cabezaSinEscudo}`}>
+          {escudo && (
+            <div className={styles.escudoMarco}>
+              <img src={LAUREL_IZQ} alt="" className={styles.laurelEscudoIzq} />
+              {/* El escudo que hizo La Gambeta (fondo blanco) se funde con el pergamino; una foto común va en un círculo */}
+              <img src={escudo} alt="" className={`${styles.escudo} ${escudo.includes('_escudo_') ? styles.escudoGenerado : styles.escudoFoto}`} />
+              <img src={LAUREL_DER} alt="" className={styles.laurelEscudoDer} />
+            </div>
+          )}
+          <div className={styles.info}>
+            <p className={`${styles.cintaAzul} ${styles.cintaGambeta} ${firma.className}`}>La Gambeta</p>
+            <h1 className={`${styles.nombre} ${titulo.className}`}>{nombre}</h1>
+            <div className={styles.placaFila}>
+              <img src={LAUREL_IZQ} alt="" className={styles.laurelChico} />
+              <span className={styles.placa}>{miles(canjes.puntos)}</span>
+              <img src={LAUREL_DER} alt="" className={styles.laurelChico} />
+            </div>
+            <p className={styles.puntosTexto}>puntos para canjear</p>
+          </div>
+          <p className={styles.notaCabeza}>
             Los suman los del grupo que juegan La Gambeta con el Plan 10. El grupo junta hasta {miles(canjes.tope)}.
           </p>
         </section>
 
+        <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
+
         <CanjesGrupo canjes={canjes} />
 
+        <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
+
         <section className={styles.tarjeta}>
-          <h2 className={`${styles.subtitulo} ${titulo.className}`}>Ranking</h2>
+          <div className={styles.tituloRanking}>
+            <img src={LAUREL_IZQ} alt="" />
+            <h2 className={titulo.className}>Ranking</h2>
+            <img src={LAUREL_DER} alt="" />
+          </div>
           {ranking.mesAnterior && (
-            <p className={styles.insignia}>
-              Mejor gambeteador de {mesAnterior()}: <strong>{ranking.mesAnterior.nombre || 'Sin nombre'}</strong>{' '}
-              ({miles(ranking.mesAnterior.puntos)} puntos)
-            </p>
+            <div className={styles.insignia}>
+              <div className={styles.medalla}>
+                {/* La foto del que ganó el mes; sin foto, Don Fulbio */}
+                <img src={ranking.mesAnterior.foto || '/juego/cara-valio.webp'} alt="" className={styles.medallaFoto} />
+                <img src={LAUREL_IZQ} alt="" className={styles.medallaLaurelIzq} />
+                <img src={LAUREL_DER} alt="" className={styles.medallaLaurelDer} />
+              </div>
+              <p className={styles.insigniaTexto}>
+                Mejor gambeteador de {mesAnterior()}:
+                <strong className={`${styles.insigniaNombre} ${serif.className}`}>{ranking.mesAnterior.nombre || 'Sin nombre'}</strong>
+                {miles(ranking.mesAnterior.puntos)} puntos
+              </p>
+            </div>
           )}
           <div className={styles.rankings}>
             <div>
-              <h3 className={styles.periodo}>Esta semana</h3>
+              <p className={`${styles.cintaAzul} ${styles.cintaColumna} ${serif.className}`}>ESTA SEMANA</p>
               <Tabla filas={ranking.semana} vacia="Todavía nadie jugó esta semana." />
             </div>
             <div>
-              <h3 className={styles.periodo}>Este mes</h3>
+              <p className={`${styles.cintaAzul} ${styles.cintaColumna} ${serif.className}`}>ESTE MES</p>
               <Tabla filas={ranking.mes} vacia="Todavía nadie jugó este mes." />
             </div>
           </div>
         </section>
+
+        <img src="/juego/app/borde-nav.webp" alt="" className={styles.guarda} />
       </div>
     </main>
   )

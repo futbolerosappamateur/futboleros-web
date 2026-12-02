@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -6,12 +7,28 @@ import { createClient } from '@/lib/supabase/client'
 import {
   COLORES, DISENIOS, SE_GENERAN, inicialesDe, miles, textoMotivo, type CanjesDelGrupo, type Premio,
 } from '../../canjes'
-import { titulo } from '../../letras'
+import { serif, titulo } from '../../letras'
 import styles from './grupo.module.css'
 
 // «uno cada 60 días» o «una cada…», según el premio
 const CADA: Record<string, string> = { escudo: 'uno', camiseta: 'una', figurita: 'una', foto_equipo: 'una', trapo: 'uno' }
 const HACIENDO: Record<string, string> = { escudo: 'el escudo', camiseta: 'la camiseta', trapo: 'el trapo' }
+
+// Íconos de línea para los premios que todavía no se hicieron (como los íconos del inicio de la app)
+function Icono({ codigo }: { codigo: string }) {
+  const trazos: Record<string, React.ReactNode> = {
+    escudo: <><path d="M12 3l7 3v5c0 5-3.2 8.3-7 10-3.8-1.7-7-5-7-10V6l7-3z" /><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z" /></>,
+    camiseta: <><path d="M8 3L4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.6 1.5-2.1 2.5-4 2.5S8.6 4.5 8 3z" /><path d="M11 6v15M13 6v15" /></>,
+    figurita: <><rect x="5" y="3" width="14" height="18" rx="2" /><circle cx="12" cy="10" r="3" /><path d="M7.5 18c.8-2.5 2.5-3.5 4.5-3.5s3.7 1 4.5 3.5" /></>,
+    foto_equipo: <><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="8" cy="11" r="1.8" /><circle cx="12" cy="10.5" r="1.8" /><circle cx="16" cy="11" r="1.8" /><path d="M5.5 17c.5-2 1.4-3 2.5-3s2 1 2.5 3M9.5 17c.5-2 1.4-3 2.5-3s2 1 2.5 3M13.5 17c.5-2 1.4-3 2.5-3s2 1 2.5 3" /></>,
+    trapo: <><path d="M5 3v18" /><path d="M5 4c3-1.5 5 1.5 8 0s4-1 6 0v8c-2-1-3-1.5-6 0s-5-1.5-8 0" /><path d="M5 8c3-1.5 5 1.5 8 0s4-1 6 0" /></>,
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {trazos[codigo] ?? trazos.escudo}
+    </svg>
+  )
+}
 
 // Los errores de pedir_canje_gambeta, en palabras
 function mensajeDe(error: string) {
@@ -85,18 +102,20 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
     }
   }
 
+  const acciones = (p: Premio, opciones: Record<string, unknown>, listo = true) => (
+    <div className={styles.acciones}>
+      <button className={styles.canjear} disabled={!listo || !!trabajando} onClick={() => canjear(p, opciones)}>
+        Canjear por {miles(p.precio)} puntos
+      </button>
+      <button className={styles.cancelar} disabled={!!trabajando} onClick={() => setAbierto(null)}>Cancelar</button>
+    </div>
+  )
+
+  // Lo que va adentro del panel del editor, según el premio
   const editor = (p: Premio) => {
-    const boton = (opciones: Record<string, unknown>, listo = true) => (
-      <div className={styles.acciones}>
-        <button className={styles.canjear} disabled={!listo || !!trabajando} onClick={() => canjear(p, opciones)}>
-          Canjear por {miles(p.precio)} puntos
-        </button>
-        <button className={styles.cancelar} disabled={!!trabajando} onClick={() => setAbierto(null)}>Cancelar</button>
-      </div>
-    )
     if (p.codigo === 'escudo') {
       return (
-        <div className={styles.editor}>
+        <>
           <p className={styles.etiqueta}>Colores: hasta tres (el primero es el principal)</p>
           <div className={styles.paleta}>
             {COLORES.map((c) => {
@@ -129,13 +148,13 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
             </button>
             <button type="button" aria-pressed={texto === 'nombre'} onClick={() => setTexto('nombre')}>Nombre completo</button>
           </div>
-          {boton({ colores, estilo, texto }, colores.length > 0)}
-        </div>
+          {acciones(p, { colores, estilo, texto }, colores.length > 0)}
+        </>
       )
     }
     if (p.codigo === 'camiseta') {
       return (
-        <div className={styles.editor}>
+        <>
           <p className={styles.etiqueta}>Diseño (con los colores y el escudo del grupo)</p>
           <div className={styles.opciones}>
             {DISENIOS.map((d) => (
@@ -144,15 +163,15 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
               </button>
             ))}
           </div>
-          {boton({ diseno: disenio })}
-        </div>
+          {acciones(p, { diseno: disenio })}
+        </>
       )
     }
     return (
-      <div className={styles.editor}>
+      <>
         <p className={styles.etiqueta}>Con el escudo, los colores y el nombre del grupo.</p>
-        {boton({})}
-      </div>
+        {acciones(p, {})}
+      </>
     )
   }
 
@@ -172,39 +191,79 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
       ))}
 
       <section className={styles.tarjeta}>
-        <h2 className={`${styles.subtitulo} ${titulo.className}`}>Canjes</h2>
-        <p className={styles.nota}>Se destraban uno detrás de otro. {esAdmin ? 'Vos canjeás: sos el admin.' : 'Canjea el admin del grupo.'}</p>
+        <div className={styles.cintaSeccion}>
+          <img src="/juego/app/pelota.png" alt="" />
+          <span className={styles.lineaSeccion} />
+          <h2 className={`${styles.tituloSeccion} ${titulo.className}`}>Canjes</h2>
+          <span className={styles.lineaSeccion} />
+          <img src="/juego/app/pelota.png" alt="" />
+        </div>
+        <p className={`${styles.bajada} ${serif.className}`}>
+          Se destraban uno detrás de otro. <strong>{esAdmin ? 'Vos canjeás: sos el admin.' : 'Canjea el admin del grupo.'}</strong>
+        </p>
         {trabajando && <p className={styles.trabajando} aria-live="polite">{trabajando}</p>}
         {error && <p className={styles.error} role="alert">{error}</p>}
+
         <ul className={styles.premios}>
-          {canjes.premios.map((p) => (
-            <li key={p.codigo} className={styles.premio}>
-              <div className={styles.premioCabeza}>
-                <h3>{p.nombre}</h3>
-                <span className={styles.precio}>
-                  {p.precio ? `${miles(p.precio)} puntos` : 'Sin costo'}
-                  {p.esperaDias ? ` · ${CADA[p.codigo] ?? 'uno'} cada ${p.esperaDias} días` : ''}
-                </span>
+          {canjes.premios.map((p) => {
+            const miniatura = (
+              <div className={styles.miniatura}>
+                {p.listo?.imagen
+                  ? <img src={p.listo.imagen} alt={p.nombre} style={{ objectFit: p.codigo === 'trapo' ? 'cover' : 'contain' }} />
+                  : <Icono codigo={p.codigo} />}
               </div>
-              {p.listo?.imagen && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.listo.imagen} alt={p.nombre} className={styles.imagenPremio} />
-              )}
-              {!SE_GENERAN.has(p.codigo) ? (
-                <p className={styles.estado}>Próximamente</p>
-              ) : p.motivo ? (
-                <p className={styles.estado}>{textoMotivo(p, canjes.puntos)}</p>
-              ) : !esAdmin ? (
-                <p className={styles.estado}>Disponible: lo canjea el admin del grupo</p>
-              ) : abierto === p.codigo ? (
-                editor(p)
-              ) : (
-                <button className={styles.canjear} disabled={!!trabajando} onClick={() => { setError(null); setAbierto(p.codigo) }}>
-                  {p.listo ? 'Hacer uno nuevo' : 'Canjear'}
-                </button>
-              )}
-            </li>
-          ))}
+            )
+            const nombrePremio = <h3 className={`${styles.premioNombre} ${serif.className}`}>{p.nombre}</h3>
+            const precio = (
+              <>
+                <span className={styles.precio}>{p.precio ? `${miles(p.precio)} puntos` : 'Sin costo'}</span>
+                {p.esperaDias ? <span className={styles.cada}>{CADA[p.codigo] ?? 'uno'} cada {p.esperaDias} días</span> : null}
+              </>
+            )
+
+            // Abierto: el editor se despliega dentro de la fila
+            if (abierto === p.codigo) {
+              return (
+                <li key={p.codigo} className={`${styles.premio} ${styles.premioAbierto}`}>
+                  <div className={styles.premioCabeza}>
+                    {miniatura}
+                    <div>{nombrePremio}{precio}</div>
+                    <button className={styles.plegar} onClick={() => setAbierto(null)} disabled={!!trabajando} aria-label="Cerrar">
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className={styles.panelEditor}>{editor(p)}</div>
+                </li>
+              )
+            }
+
+            return (
+              <li key={p.codigo} className={styles.premio}>
+                {miniatura}
+                <div>
+                  {nombrePremio}
+                  {precio}
+                  {!SE_GENERAN.has(p.codigo) ? (
+                    <p className={`${styles.estado} ${styles.estadoProximo}`}>Próximamente</p>
+                  ) : p.motivo ? (
+                    <p className={styles.estado}>{textoMotivo(p, canjes.puntos)}</p>
+                  ) : !esAdmin ? (
+                    <p className={styles.estado}>Disponible: lo canjea el admin del grupo</p>
+                  ) : (
+                    <button
+                      className={`${styles.canjear} ${styles.canjearChico}`}
+                      disabled={!!trabajando}
+                      onClick={() => { setError(null); setAbierto(p.codigo) }}
+                    >
+                      {p.listo ? 'Hacer uno nuevo' : 'Canjear'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ul>
       </section>
     </>

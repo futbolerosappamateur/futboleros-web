@@ -70,32 +70,51 @@
   background: rgba(6, 12, 24, 0.5);
 }
 
-/* Papel de afiche: crema con grano, borde azul doble */
+/* Pergamino como las tarjetas del inicio de la app (su textura y sus esquinas con fileteado, en public/juego/app),
+   con borde dorado doble */
 .tarjeta {
+  position: relative;
   width: 100%;
   max-width: 400px;
   margin: auto;
-  padding: 18px 22px 18px;
+  padding: 18px 18px 18px;
   text-align: center;
   color: var(--navy);
-  background-color: var(--crema);
+  background-color: #efe3c6;
   background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.27 0 0 0 0 0.15 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"),
-    radial-gradient(ellipse at center, rgba(255, 250, 235, 0.6), rgba(196, 168, 112, 0.35));
-  border: 3px solid var(--navy);
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 4px var(--crema), inset 0 0 0 5.5px var(--navy), 0 18px 50px rgba(0, 0, 0, 0.55);
+    linear-gradient(rgba(244, 235, 211, 0.76), rgba(236, 223, 190, 0.76)),
+    url('/juego/app/textura.webp');
+  background-size: cover;
+  border: 3px solid #c9a24a;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 3px #f4ebd3, inset 0 0 0 4.5px #c9a24a, 0 18px 50px rgba(0, 0, 0, 0.55);
 }
+
+/* Las esquinas con fileteado, de fondo: valen para todas las tarjetas sin agregar nada en cada una */
+.tarjeta::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    url('/juego/app/cor-left-top.webp') left top / 54px auto no-repeat,
+    url('/juego/app/cor-right-top.webp') right top / 54px auto no-repeat,
+    url('/juego/app/cor-left-bottom.webp') left bottom / 54px auto no-repeat,
+    url('/juego/app/cor-right-bottom.webp') right bottom / 54px auto no-repeat;
+}
+
+.tarjeta > * { position: relative; }
 
 .retrato {
   display: block;
-  width: calc(100% + 8px);
-  height: 170px;
-  margin: -6px -4px 4px;
+  width: 100%;
+  height: 118px;
+  margin: 0 0 2px;
   object-fit: cover;
-  object-position: 50% 12%;
-  border: 2px solid var(--navy);
-  border-radius: 6px;
+  object-position: 50% 10%;
+  border: 3px solid #c9a24a;
+  border-radius: 30px 30px 10px 10px;
+  box-shadow: 0 0 0 2px var(--navy);
 }
 
 .cara {
@@ -139,41 +158,49 @@
 
 .instrucciones {
   display: grid;
-  gap: 8px;
-  margin: 12px 0 4px;
+  gap: 6px;
+  margin: 10px 0 2px;
   list-style: none;
   text-align: left;
-  font-size: 13.5px;
-  line-height: 1.35;
+  font-size: 12.5px;
+  line-height: 1.28;
   font-weight: 600;
 }
 
 .instrucciones li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+/* La línea dorada entre la tecla y lo que hace */
+.instrucciones li > span:last-child {
+  padding-left: 10px;
+  border-left: 2px solid #c9a24a;
 }
 
 .tecla {
   flex: none;
-  min-width: 78px;
-  padding: 4px 8px;
-  border-radius: 6px;
+  min-width: 80px;
+  padding: 5px 8px 3px;
+  border-radius: 8px;
   background: var(--navy);
   color: var(--crema);
   font-family: var(--font-display);
-  font-size: 17px;
+  font-size: 18px;
   letter-spacing: 1px;
   text-align: center;
-  box-shadow: inset 0 0 0 1.5px var(--oro);
+  box-shadow: inset 0 0 0 2px var(--oro), 0 2px 0 rgba(26, 22, 18, 0.35);
 }
 
 .reglas {
-  margin-top: 10px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: rgba(19, 40, 74, 0.8);
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: rgba(19, 40, 74, 0.85);
 }
+
+.reglas strong { font-weight: 800; color: var(--navy); }
 
 .jugar {
   width: 100%;
@@ -365,39 +392,6 @@
   .icono, .botonSalto .icono { font-size: 20px; }
 }
 
-/* El grupo que recibe los puntos, en la tarjeta de inicio */
-.grupo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 8px;
-  margin-top: 12px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--navy);
-}
-
-.grupoElegir {
-  max-width: 100%;
-  padding: 5px 8px;
-  border: 2px solid var(--navy);
-  border-radius: 6px;
-  background: rgba(255, 250, 235, 0.85);
-  color: var(--navy);
-  font: inherit;
-  font-weight: 700;
-}
-
-.grupoElegir:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
-
-.grupoPuntos {
-  flex-basis: 100%;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: rgba(19, 40, 74, 0.65);
-}
-
 /* Si no se pudo arrancar o guardar */
 .aviso {
   margin-top: 10px;
@@ -418,4 +412,162 @@
   color: var(--navy);
   font-weight: 700;
   text-decoration: underline;
+}
+
+/* ---- Diseño de diciembre de 2026 (pantallas del usuario): encabezado, título, cinta, separador y Jugar ---- */
+
+/* Arriba de las tarjetas: la flecha para volver y el logo de Futboleros, como en la app */
+.cabecera {
+  position: absolute;
+  z-index: 4;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  left: 12px;
+  right: 12px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.volverBoton {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #c9a24a;
+  border-radius: 10px;
+  background: rgba(19, 40, 74, 0.7);
+  color: #d4a54a;
+  pointer-events: auto;
+}
+
+.volverBoton svg { width: 20px; height: 20px; }
+
+/* El logo, en crema: la imagen hace de máscara */
+.logo {
+  width: 150px;
+  height: 40px;
+  background: var(--crema);
+  -webkit-mask: url('/logoFoot1.webp') center / contain no-repeat;
+  mask: url('/logoFoot1.webp') center / contain no-repeat;
+}
+
+/* Con encabezado, la tarjeta empieza más abajo */
+.conCabecera { padding-top: calc(env(safe-area-inset-top, 0px) + 62px); }
+
+.tituloGrande {
+  font-size: 46px;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  text-shadow: 2px 2px 0 #d4a54a, 3px 3px 0 rgba(26, 22, 18, 0.22);
+}
+
+/* La cinta azul entre dos líneas doradas */
+.cintaFila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 2px;
+}
+
+.cintaFila::before,
+.cintaFila::after {
+  content: '';
+  flex: 1;
+  height: 4px;
+  border-top: 1.5px solid #c9a24a;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.55);
+}
+
+.cintaFila .cinta { margin: 0; padding: 3px 30px 5px; font-size: 22px; }
+
+/* Línea dorada con la pelota en el medio */
+.separador {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.separador::before,
+.separador::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px solid rgba(201, 162, 74, 0.85);
+}
+
+.separador img { width: 20px; height: 20px; }
+
+/* El grupo que recibe los puntos */
+.grupoTitulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.grupoTitulo::before,
+.grupoTitulo::after {
+  content: '';
+  flex: 1;
+  border-top: 1.5px solid rgba(201, 162, 74, 0.85);
+}
+
+.grupoSelector {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  margin: 6px auto 0;
+  padding: 8px 36px 8px 12px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: #fbf5e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='%2313284a' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 18px no-repeat;
+  appearance: none;
+  -webkit-appearance: none;
+  color: var(--navy);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.grupoSelector:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+
+.grupoLleva {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(19, 40, 74, 0.8);
+}
+
+.grupoLleva strong { color: var(--navy); font-weight: 800; }
+
+/* Jugar, grande y con laureles */
+.jugarGrande {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 9px;
+  border-radius: 12px;
+  font-size: 30px;
+  letter-spacing: 4px;
+  box-shadow: inset 0 0 0 2px #d4a54a, inset 0 0 0 5px var(--navy), inset 0 0 0 6.5px rgba(212, 165, 74, 0.6), 0 4px 0 var(--tinta);
+}
+
+.laurelBoton { height: 28px; width: auto; }
+
+/* El adorno del pie de la tarjeta, como debajo de las tarjetas del inicio de la app */
+.filete {
+  display: block;
+  width: 100px;
+  height: auto;
+  margin: 10px auto 0;
 }

@@ -1,236 +1,387 @@
-/* La Gambeta del grupo: los colores y la tarjeta crema de los afiches de Don Fulbio (como juego.module.css), en una
-   columna que también entra en el celular y, más adelante, en la app dentro de un WebView */
+/* La Gambeta del grupo, con el diseño de diciembre de 2026 (pantallas del usuario): tarjetas de pergamino con las
+   esquinas con fileteado de la app, cintas azules, placa dorada para los puntos y laureles. Las piezas de la app están
+   en public/juego/app. Pensada para el celular: también se abre dentro de la app, en un WebView */
 .pagina {
   --navy: #13284a;
   --crema: #efe3c6;
   --oro: #d4a54a;
+  --oroLinea: #c9a24a;
   --tinta: #1a1612;
+  --marron: #3a2a10;
   min-height: 100vh;
-  padding: 18px 14px 40px;
-  background: #0a1528;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0;
+  background:
+    linear-gradient(rgba(10, 21, 40, 0.35), #0a1528 230px),
+    url('/juego/app/bg-inicio.webp') center top / 100% auto no-repeat,
+    #0a1528;
   color: var(--navy);
 }
 
 .columna {
   display: grid;
-  gap: 16px;
+  gap: 6px;
   max-width: 560px;
   margin: 0 auto;
 }
 
+/* Encabezado: volver a la izquierda y el logo en el medio, con líneas doradas a los costados */
+.encabezado {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 46px;
+  margin-bottom: 4px;
+}
+
+.encabezado::before,
+.encabezado::after {
+  content: '';
+  flex: 1;
+  max-width: 90px;
+  border-top: 1.5px solid rgba(201, 162, 74, 0.7);
+  margin-top: 26px;
+}
+
 .volver {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
   color: var(--crema);
   font-size: 14px;
   text-decoration: none;
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
-.volver:hover { opacity: 1; }
+@media (max-width: 420px) {
+  .volverLargo { display: none; }
+  .encabezado::before, .encabezado::after { display: none; }
+}
 
+.volver svg { width: 16px; height: 16px; }
+
+.logo {
+  width: 130px;
+  height: 40px;
+  background: var(--crema);
+  -webkit-mask: url('/logoFoot1.webp') center / contain no-repeat;
+  mask: url('/logoFoot1.webp') center / contain no-repeat;
+}
+
+/* Tarjeta de pergamino con borde dorado doble y las esquinas con fileteado (de fondo) */
 .tarjeta {
-  padding: 18px 18px 20px;
-  background-color: var(--crema);
-  background-image: radial-gradient(ellipse at center, rgba(255, 250, 235, 0.6), rgba(196, 168, 112, 0.35));
-  border: 3px solid var(--navy);
-  border-radius: 10px;
-  box-shadow: inset 0 0 0 4px var(--crema), inset 0 0 0 5.5px var(--navy), 0 14px 40px rgba(0, 0, 0, 0.45);
+  position: relative;
+  padding: 20px 16px 20px;
+  background-color: #efe3c6;
+  background-image:
+    linear-gradient(rgba(244, 235, 211, 0.78), rgba(236, 223, 190, 0.78)),
+    url('/juego/app/textura.webp');
+  background-size: cover;
+  border: 3px solid var(--oroLinea);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 3px #f4ebd3, inset 0 0 0 4.5px var(--oroLinea), 0 14px 40px rgba(0, 0, 0, 0.45);
 }
 
-.cabeza { text-align: center; }
+.tarjeta::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    url('/juego/app/cor-left-top.webp') left top / 50px auto no-repeat,
+    url('/juego/app/cor-right-top.webp') right top / 50px auto no-repeat,
+    url('/juego/app/cor-left-bottom.webp') left bottom / 50px auto no-repeat,
+    url('/juego/app/cor-right-bottom.webp') right bottom / 50px auto no-repeat;
+}
 
-.foto {
+.tarjeta > * { position: relative; }
+
+/* El adorno entre tarjetas */
+.filete {
   display: block;
-  width: 110px;
-  height: 110px;
-  margin: 0 auto 8px;
+  width: 150px;
+  height: auto;
+  margin: 2px auto;
+}
+
+/* ---- Cabecera del grupo ---- */
+.cabeza {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.cabezaSinEscudo { grid-template-columns: 1fr; text-align: center; }
+
+.escudoMarco {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  min-height: 140px;
+  border-right: 1.5px solid rgba(160, 120, 50, 0.45);
+}
+
+.escudo {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  object-fit: contain;
+}
+
+/* El blanco del escudo generado deja ver el pergamino (y los laureles) */
+.escudoGenerado { mix-blend-mode: multiply; }
+
+.escudoFoto {
+  width: 96px;
+  height: 96px;
   object-fit: cover;
-  border: 3px solid var(--navy);
+  border: 3px solid var(--oro);
   border-radius: 50%;
-  background: #fff;
 }
 
-.cinta {
+/* Laureles a los costados del escudo, de abajo hacia arriba */
+.laurelEscudoIzq,
+.laurelEscudoDer {
+  position: absolute;
+  bottom: 4px;
+  height: 92px;
+  width: auto;
+}
+
+.laurelEscudoIzq { left: 2px; }
+.laurelEscudoDer { right: 2px; }
+
+.info { text-align: center; }
+
+/* Cinta azul con texto (La Gambeta, títulos de las columnas del ranking) */
+.cintaAzul {
   display: inline-block;
-  padding: 2px 22px 4px;
-  font-size: 19px;
-  color: var(--crema);
+  padding: 3px 22px 4px;
   background: var(--navy);
+  color: var(--crema);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+  box-shadow: inset 0 0 0 2px var(--oro);
 }
 
-.titulo {
+.cintaGambeta { font-size: 19px; }
+
+.nombre {
   margin-top: 6px;
   font-weight: 400;
-  font-size: 34px;
+  font-size: 26px;
   line-height: 1.1;
-  text-shadow: 2px 2px 0 rgba(212, 165, 74, 0.55);
+  color: var(--navy);
+  text-shadow: 1px 1px 0 rgba(212, 165, 74, 0.6);
 }
 
-.puntos {
-  margin-top: 10px;
-  font-size: 14px;
-  font-weight: 600;
-}
+.cabezaSinEscudo .nombre { font-size: 32px; }
 
-.puntos strong {
-  display: block;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 46px;
-  line-height: 1;
-  color: #a8782a;
-}
-
-.nota {
+/* Placa dorada con los puntos, con laureles chicos a los costados */
+.placaFila {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   margin-top: 8px;
+}
+
+.laurelChico { height: 30px; width: auto; }
+
+.placa {
+  padding: 2px 20px 0;
+  background: linear-gradient(180deg, #e2bd63 0%, #b8862f 55%, #8f6420 100%);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%, 10px 50%);
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  color: #fff8e6;
+  text-shadow: 0 2px 0 rgba(60, 35, 5, 0.65);
+}
+
+.cabezaSinEscudo .placa { font-size: 52px; }
+
+.puntosTexto {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy);
+}
+
+.notaCabeza {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1.5px solid rgba(160, 120, 50, 0.4);
   font-size: 12.5px;
   line-height: 1.45;
-  color: rgba(19, 40, 74, 0.75);
+  text-align: center;
+  color: rgba(19, 40, 74, 0.8);
 }
 
-.subtitulo {
+/* ---- Títulos de sección: cinta azul ancha con pelotas ---- */
+.cintaSeccion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--navy);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px var(--oro), inset 0 0 0 4px var(--navy), inset 0 0 0 5px rgba(212, 165, 74, 0.6);
+  color: var(--crema);
+}
+
+.cintaSeccion img { width: 26px; height: 26px; }
+
+.cintaSeccion::before,
+.cintaSeccion::after { content: none; }
+
+.lineaSeccion {
+  flex: 1;
+  border-top: 1.5px solid rgba(212, 165, 74, 0.7);
+}
+
+.tituloSeccion {
   font-weight: 400;
   font-size: 26px;
+  line-height: 1.1;
+}
+
+.bajada {
+  margin: 10px 4px 2px;
+  font-size: 13px;
+  font-style: italic;
   text-align: center;
+  color: rgba(19, 40, 74, 0.85);
 }
 
-/* Lo que se le pide a quien mira: aceptar su figurita */
-.pedido {
-  font-size: 14px;
-  line-height: 1.45;
-  font-weight: 600;
-}
+.bajada strong { font-weight: 700; }
 
-/* Catálogo */
+/* ---- Canjes ---- */
 .premios {
   display: grid;
-  gap: 12px;
+  gap: 10px;
   margin-top: 12px;
   list-style: none;
 }
 
 .premio {
-  padding: 12px;
-  border: 2px solid rgba(19, 40, 74, 0.35);
-  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1.5px solid rgba(160, 120, 50, 0.55);
+  border-radius: 12px;
   background: rgba(255, 250, 235, 0.55);
 }
 
-.premioCabeza {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 10px;
+.miniatura {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 70px;
+  border-radius: 8px;
+  background: rgba(201, 162, 74, 0.18);
+  overflow: hidden;
 }
 
-.premioCabeza h3 {
-  font-size: 16px;
-  font-weight: 800;
+.miniatura img { width: 100%; height: 100%; object-fit: contain; }
+.miniatura svg { width: 40px; height: 40px; color: var(--marron); }
+
+.premioNombre {
+  font-size: 17px;
+  line-height: 1.2;
+  color: var(--navy);
 }
 
 .precio {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(212, 165, 74, 0.35);
   font-size: 12px;
-  font-weight: 700;
-  color: #8a6420;
+  font-weight: 800;
+  color: var(--marron);
 }
 
-.imagenPremio {
+.cada {
   display: block;
-  width: 100%;
-  max-height: 320px;
-  margin-top: 10px;
-  object-fit: contain;
-  border-radius: 6px;
-  background: #fff;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(58, 42, 16, 0.75);
 }
 
 .estado {
-  margin-top: 8px;
+  margin-top: 6px;
   font-size: 13px;
-  font-weight: 600;
-  color: rgba(19, 40, 74, 0.75);
+  color: rgba(19, 40, 74, 0.8);
 }
 
-.trabajando {
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--navy);
-  animation: latido 1.4s ease-in-out infinite;
-}
+.estadoProximo { font-style: italic; }
 
-@keyframes latido { 50% { opacity: 0.45; } }
+/* El editor se despliega dentro de la fila, a todo el ancho */
+.premioAbierto { grid-template-columns: 1fr; }
+.premioAbierto .premioCabeza { display: grid; grid-template-columns: 84px 1fr auto; gap: 10px; align-items: center; }
 
-.error {
-  margin-top: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #9b2a1c;
-}
-
-/* Botones */
-.canjear,
-.cancelar {
-  margin-top: 10px;
-  padding: 9px 16px;
-  border-radius: 8px;
-  font-family: var(--font-display);
-  font-size: 20px;
-  letter-spacing: 1.5px;
+.plegar {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  background: transparent;
+  color: #8a6420;
   cursor: pointer;
 }
 
-.canjear {
-  background: var(--navy);
-  color: var(--crema);
-  box-shadow: inset 0 0 0 2px var(--oro), 0 3px 0 var(--tinta);
+.plegar svg { width: 22px; height: 22px; }
+
+.panelEditor {
+  padding: 12px;
+  border: 1.5px solid rgba(160, 120, 50, 0.45);
+  border-radius: 10px;
+  background: rgba(255, 252, 244, 0.6);
 }
-
-.cancelar {
-  background: transparent;
-  color: var(--navy);
-  border: 2px solid var(--navy);
-}
-
-.canjear:disabled,
-.cancelar:disabled { opacity: 0.5; cursor: default; }
-
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Editor */
-.editor { margin-top: 8px; }
 
 .etiqueta {
   margin-top: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--navy);
 }
+
+.etiqueta:first-child { margin-top: 0; }
 
 .paleta {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 8px;
-  margin-top: 6px;
-  max-width: 320px;
+  gap: 10px;
+  margin-top: 8px;
+  max-width: 330px;
 }
 
 .color {
   aspect-ratio: 1;
-  border: 2px solid rgba(19, 40, 74, 0.4);
+  border: 2px solid rgba(19, 40, 74, 0.35);
   border-radius: 50%;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 19px;
   color: #fff;
   text-shadow: 0 0 3px #000, 0 0 2px #000;
   cursor: pointer;
 }
 
 .colorElegido {
-  border-color: var(--navy);
+  border: 3px solid var(--navy);
   box-shadow: 0 0 0 3px var(--oro);
 }
 
@@ -242,9 +393,10 @@
 }
 
 .opciones button {
-  padding: 6px 12px;
+  min-width: 110px;
+  padding: 7px 14px;
   border: 2px solid var(--navy);
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--navy);
   font-size: 13px;
@@ -257,68 +409,204 @@
   color: var(--crema);
 }
 
-/* Ranking */
-.insignia {
+/* Botones */
+.acciones {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.canjear,
+.cancelar {
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+}
+
+.canjear {
+  border: 0;
+  background: var(--navy);
+  color: var(--crema);
+  box-shadow: inset 0 0 0 2px var(--oro), 0 3px 0 var(--tinta);
+}
+
+.cancelar {
+  background: transparent;
+  color: var(--navy);
+  border: 2px solid var(--navy);
+}
+
+.panelEditor .canjear,
+.panelEditor .cancelar { font-size: 20px; letter-spacing: 1px; }
+
+.canjearChico {
+  display: block;
   margin-top: 8px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: rgba(212, 165, 74, 0.25);
-  font-size: 13.5px;
+  padding: 6px 18px;
+  font-size: 19px;
+}
+
+.canjear:disabled,
+.cancelar:disabled { opacity: 0.5; cursor: default; }
+
+.trabajando {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
   text-align: center;
+  color: var(--navy);
+  animation: latido 1.4s ease-in-out infinite;
+}
+
+@keyframes latido { 50% { opacity: 0.45; } }
+
+.error {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: #9b2a1c;
+}
+
+/* Lo que se le pide a quien mira: aceptar su figurita */
+.pedido {
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---- Ranking ---- */
+.tituloRanking {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.tituloRanking img { height: 40px; width: auto; }
+
+.tituloRanking h2 {
+  font-weight: 400;
+  font-size: 30px;
+  color: var(--navy);
+}
+
+.insignia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(212, 165, 74, 0.25);
+}
+
+.medalla {
+  position: relative;
+  flex: none;
+  width: 70px;
+  height: 70px;
+}
+
+.medallaFoto {
+  width: 62px;
+  height: 62px;
+  margin: 0 4px;
+  border: 3px solid var(--oro);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--crema);
+}
+
+.medallaLaurelIzq,
+.medallaLaurelDer {
+  position: absolute;
+  bottom: -4px;
+  height: 46px;
+  width: auto;
+}
+
+.medallaLaurelIzq { left: -12px; }
+.medallaLaurelDer { right: -12px; }
+
+.insigniaTexto {
+  padding-left: 12px;
+  border-left: 1.5px solid rgba(160, 120, 50, 0.5);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.insigniaNombre {
+  display: block;
+  font-size: 17px;
+  font-style: italic;
 }
 
 .rankings {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 14px;
-  margin-top: 10px;
+  margin-top: 14px;
+}
+
+@media (min-width: 420px) {
+  .rankings { grid-template-columns: 1fr 1fr; gap: 0; }
+  .rankings > div + div { border-left: 1.5px solid rgba(160, 120, 50, 0.45); }
 }
 
 /* Sin min-width: 0, un nombre largo (que no se corta) ensancha la columna y la página se sale de la pantalla */
-.rankings > div { min-width: 0; }
-
-@media (max-width: 460px) {
-  .rankings { grid-template-columns: 1fr; }
-}
-
-.periodo {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+.rankings > div { min-width: 0; padding: 0 8px; }
+.cintaColumna {
+  display: block;
+  margin: 0 auto 6px;
+  width: fit-content;
+  font-size: 14px;
+  letter-spacing: 0.5px;
 }
 
 .tabla {
-  margin-top: 6px;
   list-style: none;
-  font-size: 13.5px;
+  font-size: 13px;
 }
 
 .tabla li {
   display: flex;
   align-items: baseline;
-  gap: 8px;
-  padding: 4px 0;
-  border-bottom: 1px dashed rgba(19, 40, 74, 0.25);
+  gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px dotted rgba(19, 40, 74, 0.35);
 }
 
 .puesto {
-  width: 18px;
+  width: 14px;
   font-weight: 800;
   color: #8a6420;
 }
 
 .jugador {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.suma { font-weight: 700; }
+.suma { font-weight: 800; }
 
 .vacio {
-  margin-top: 6px;
-  font-size: 13px;
+  font-size: 12.5px;
+  text-align: center;
   color: rgba(19, 40, 74, 0.65);
+}
+
+/* La guarda de colores del pie, como arriba del menú de la app */
+.guarda {
+  display: block;
+  width: calc(100% + 24px);
+  height: auto;
+  margin: 16px -12px 0;
 }

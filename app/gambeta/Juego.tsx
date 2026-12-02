@@ -12,7 +12,7 @@ import { calcularVista, cargarArquero, cargarImagenes, dibujar, texturaGrano, ty
 import {
   activarSonido, apagarSonido, contarSonido, empezarSonido, pausarSonido, sonidoApagado, terminarSonido, tocar,
 } from './sonido'
-import { firma, titulo } from './letras'
+import { firma, titulo, tituloGrueso } from './letras'
 import { createClient } from '@/lib/supabase/client'
 
 // 'hecho': ya jugó hoy (una sola vida por día)
@@ -105,6 +105,15 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
   const [cuenta, setCuenta] = useState<number | null>(null)
   const [tactil, setTactil] = useState(false)
   const [mudo, setMudo] = useState(false)
+
+  // Dentro de la app (WebView), volver cierra la pantalla: la app escucha este mensaje. En la web, va al inicio
+  const volver = useCallback((e: React.MouseEvent) => {
+    const rn = (window as unknown as { ReactNativeWebView?: { postMessage: (m: string) => void } }).ReactNativeWebView
+    if (rn) {
+      e.preventDefault()
+      rn.postMessage(JSON.stringify({ tipo: 'cerrar' }))
+    }
+  }, [])
   const [grupos, setGrupos] = useState<GrupoGambeta[]>(estado.grupos)
   // El grupo que recibe los puntos: el que tenía elegido o, si nunca eligió, el primero de los suyos
   const [grupo, setGrupo] = useState<number | null>(estado.grupo ?? estado.grupos[0]?.id ?? null)
@@ -416,13 +425,27 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
         </div>
       )}
 
+      {/* Arriba, menos mientras se juega: volver (en la app, cierra la pantalla) y el logo */}
+      {(pantalla === 'inicio' || pantalla === 'fin' || pantalla === 'hecho') && (
+        <div className={styles.cabecera}>
+          <Link href="/" className={styles.volverBoton} onClick={volver} aria-label="Volver">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+          <span className={styles.logo} role="img" aria-label="Futboleros" />
+        </div>
+      )}
+
       {pantalla === 'inicio' && (
-        <div className={styles.capa}>
+        <div className={`${styles.capa} ${styles.conCabecera}`}>
           <div className={styles.tarjeta}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/juego/don-fulbio.webp" alt="Don Fulbio, con el mate y la pelota" className={styles.retrato} />
-            <h1 className={`${styles.titulo} ${titulo.className}`}>Gambeta</h1>
-            <p className={`${styles.cinta} ${firma.className}`}>con Don Fulbio</p>
+            <h1 className={`${styles.titulo} ${styles.tituloGrande} ${tituloGrueso.className}`}>Gambeta</h1>
+            <div className={styles.cintaFila}>
+              <p className={`${styles.cinta} ${firma.className}`}>con Don Fulbio</p>
+            </div>
             <ul className={styles.instrucciones}>
               <li>
                 <span className={styles.tecla}>{tactil ? 'Saltar' : 'Espacio'}</span>
@@ -437,34 +460,48 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 <span>Al que tiene las piernas abiertas, tirale un caño. Si las tiene cerradas, te la saca.</span>
               </li>
             </ul>
+            <div className={styles.separador} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/juego/app/pelota.png" alt="" />
+            </div>
             <p className={styles.reglas}>
-              Cada metro suma 1 punto, cada gambeta {PUNTOS_POR_GAMBETA} y cada caño {PUNTOS_POR_CAÑO}. A los{' '}
-              {META_METROS} metros quedás mano a mano con el arquero: tenés un solo tiro y el gol suma{' '}
-              {PUNTOS_POR_GOL}. El recorrido del {fechaLinda(fecha)} es el mismo para todos, y hay una sola vida por
-              día: si cerrás en el medio, la partida se pierde.
+              Cada metro suma <strong>1 punto</strong>, cada gambeta <strong>{PUNTOS_POR_GAMBETA}</strong> y cada caño{' '}
+              <strong>{PUNTOS_POR_CAÑO}</strong>. A los <strong>{META_METROS} metros</strong> quedás mano a mano con el
+              arquero: tenés un solo tiro y el gol suma <strong>{PUNTOS_POR_GOL}</strong>. El recorrido del{' '}
+              {fechaLinda(fecha)} es el mismo para todos, y hay una sola vida por día: si cerrás en el medio, la partida
+              se pierde.
             </p>
             {grupos.length > 0 ? (
-              <label className={styles.grupo}>
-                <span>Tus puntos suman para</span>
+              <>
+                <p className={styles.grupoTitulo} id="gambeta-grupo">Tus puntos suman para</p>
                 <select
-                  className={styles.grupoElegir}
+                  className={styles.grupoSelector}
                   value={grupo ?? ''}
                   onChange={(e) => setGrupo(Number(e.target.value))}
+                  aria-labelledby="gambeta-grupo"
                 >
                   {grupos.map((g) => <option key={g.id} value={g.id}>{g.nombre || 'Grupo sin nombre'}</option>)}
                 </select>
                 {grupoElegido && (
-                  <span className={styles.grupoPuntos}>
-                    Lleva {miles(grupoElegido.puntos)} puntos ·{' '}
+                  <p className={styles.grupoLleva}>
+                    Lleva <strong>{miles(grupoElegido.puntos)}</strong> puntos ·{' '}
                     <Link href={`/gambeta/grupo/${grupoElegido.id}`} className={styles.verGrupo}>ver canjes y ranking</Link>
-                  </span>
+                  </p>
                 )}
-              </label>
+              </>
             ) : (
               <p className={styles.nota}>Tus puntos todavía no suman para ningún grupo: sumate a uno para que cuenten.</p>
             )}
-            <button className={styles.jugar} onClick={jugar} autoFocus>Jugar</button>
+            <button className={`${styles.jugar} ${styles.jugarGrande}`} onClick={jugar} autoFocus>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/juego/app/laurel-izq.webp" alt="" className={styles.laurelBoton} />
+              Jugar
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/juego/app/laurel-der.webp" alt="" className={styles.laurelBoton} />
+            </button>
             {aviso && <p className={styles.aviso} role="alert">{aviso}</p>}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
           </div>
         </div>
       )}
@@ -486,7 +523,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
       )}
 
       {pantalla === 'fin' && resultado && (
-        <div className={styles.capa}>
+        <div className={`${styles.capa} ${styles.conCabecera}`}>
           <div className={styles.tarjeta}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={`/juego/cara-${cara}.webp`} alt="" className={styles.cara} />
@@ -534,7 +571,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
 
       {/* Ya usó la vida de hoy (al entrar, o al querer arrancar desde otra pestaña) */}
       {pantalla === 'hecho' && (
-        <div className={styles.capa}>
+        <div className={`${styles.capa} ${styles.conCabecera}`}>
           <div className={styles.tarjeta}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/juego/cara-tranquilo.webp" alt="" className={styles.cara} />
