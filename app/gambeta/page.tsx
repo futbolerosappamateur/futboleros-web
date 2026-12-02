@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#0a1528' }
 
-// Se arma en cada visita: el recorrido sale de la fecha de hoy y quién puede jugar se pregunta cada vez
+// Se arma en cada visita: el día del juego y quién puede jugar se preguntan cada vez
 export const dynamic = 'force-dynamic'
 
 type Bloqueo = { puede: false; motivo: 'sin_sesion' | 'sin_acceso'; abierta: boolean }

@@ -58,7 +58,6 @@ const pendienteDe = (fecha: string) => `gambeta-pendiente-${fecha}`
 
 const PASO = 1 / 120    // la simulación avanza siempre de a 1/120 s, vaya el celular a la velocidad que vaya
 const RESERVA_BOTONES = 64   // celular acostado: la línea por la que corre queda arriba de los botones
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
 const TITULOS: Record<Motivo | Definicion, string> = {
   barrida: '¡Te barrieron!',
@@ -80,10 +79,6 @@ const FRASES = [
   'En la cancha dejo todo. Y mi cuerpo también.',
 ]
 
-function fechaLinda(fecha: string) {
-  const [, m, d] = fecha.split('-').map(Number)
-  return `${d} de ${MESES[m - 1]}`
-}
 
 const esSalto = (codigo: string) => codigo === 'Space' || codigo === 'ArrowUp' || codigo === 'KeyW'
 const esGambeta = (codigo: string) => codigo === 'ArrowRight' || codigo === 'KeyD'
@@ -153,7 +148,8 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
       empezarSonido()
       const arquero = arqueroDelDia(fecha)
       cargarArquero(arquero)
-      juegoRef.current = nuevoJuego(fecha, 'jugando', arquero)
+      // Rivales al azar en cada partida: la semilla es nueva cada vez
+      juegoRef.current = nuevoJuego(fecha, 'jugando', arquero, Math.floor(Math.random() * 4294967296))
       setResultado(null)
       setGuardado(null)
       setCuenta(null)
@@ -486,9 +482,8 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
             <p className={styles.reglas}>
               Cada metro suma <strong>1 punto</strong>, cada gambeta <strong>{PUNTOS_POR_GAMBETA}</strong> y cada caño{' '}
               <strong>{PUNTOS_POR_CAÑO}</strong>. A los <strong>{META_METROS} metros</strong> quedás mano a mano con el
-              arquero: tenés un solo tiro y el gol suma <strong>{PUNTOS_POR_GOL}</strong>. El recorrido del{' '}
-              {fechaLinda(fecha)} es el mismo para todos, y hay una sola vida por día: si cerrás en el medio, la partida
-              se pierde.
+              arquero: tenés un solo tiro y el gol suma <strong>{PUNTOS_POR_GOL}</strong>. Los rivales cambian en cada
+              partida, y hay una sola vida por día: si cerrás en el medio, la partida se pierde.
             </p>
             {grupos.length > 0 ? (
               <>
@@ -612,7 +607,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               </button>
             )}
             <p className={styles.nota}>
-              {estado.vidasLibres ? 'Modo de prueba: vidas libres.' : 'Volvé mañana: a la medianoche cambia el recorrido.'}
+              {estado.vidasLibres ? 'Modo de prueba: vidas libres.' : 'Volvé mañana: a la medianoche tenés otra vida.'}
             </p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
@@ -661,7 +656,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 </Link>
               </>
             )}
-            <p className={styles.nota}>A la medianoche cambia el recorrido.</p>
+            <p className={styles.nota}>A la medianoche tenés otra vida.</p>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
           </div>

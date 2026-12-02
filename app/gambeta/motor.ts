@@ -1,8 +1,9 @@
 // Gambeta (prototipo): Don Fulbio corre solo con la pelota; el que juega salta las barridas, gambetea a los
 // rivales que lo esperan parados y, si el rival tiene las piernas abiertas, le puede tirar un caño (vale más).
 // Al llegar a la meta queda mano a mano con el arquero y patea una sola vez. Todo va en unidades del mundo
-// (Don Fulbio mide unas 74); dibujo.ts lo escala a la pantalla. El recorrido, el arquero y la mira salen de
-// la fecha de Argentina, así que ese día son los mismos para todos.
+// (Don Fulbio mide unas 74); dibujo.ts lo escala a la pantalla. Los rivales salen al azar en cada partida (una
+// semilla nueva cada vez); el arquero y su forma de moverse salen de la fecha de Argentina, así que ese día son
+// los mismos para todos.
 
 export type TipoRival = 'barrida' | 'parado' | 'abierto'
 export type Jugada = 'gambeta' | 'caño'
@@ -154,7 +155,7 @@ function hash(texto: string) {
   return h >>> 0
 }
 
-// Fecha de hoy en Argentina (AAAA-MM-DD): el recorrido cambia a la medianoche de acá
+// Fecha de hoy en Argentina (AAAA-MM-DD): el día del juego (la vida y el arquero) cambia a la medianoche de acá
 export function fechaDeHoy() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date())
 }
@@ -177,7 +178,9 @@ export function arqueroDelDia(fecha: string, partida = 0): ModeloArquero {
   return ARQUEROS[(Math.floor(Date.UTC(a, m - 1, d) / 86400000) + partida) % ARQUEROS.length]
 }
 
-export function nuevoJuego(fecha: string, estado: Estado = 'listo', arquero = arqueroDelDia(fecha)): Juego {
+// Con semilla, los rivales salen de ella: Juego.tsx manda una al azar en cada partida (pedido del usuario, 2/12/2026),
+// así cada vez cambia cómo aparecen. Sin semilla, los del día (el fondo de la pantalla de inicio, que no tiene rivales)
+export function nuevoJuego(fecha: string, estado: Estado = 'listo', arquero = arqueroDelDia(fecha), semilla?: number): Juego {
   return {
     estado, fecha,
     distancia: 0, velocidad: estado === 'listo' ? VELOCIDAD_LISTO : V_INICIAL, tiempo: 0,
@@ -187,7 +190,7 @@ export function nuevoJuego(fecha: string, estado: Estado = 'listo', arquero = ar
     fasePaso: 0, gambetas: 0, caños: 0, racha: 0, ultimaJugada: -10,
     rivales: [], textos: [], particulas: [], sonidos: [],
     motivo: null, tiempoCaida: 0, temblor: 0,
-    azar: generador(hash(`gambeta-${fecha}`)),
+    azar: generador(semilla ?? hash(`gambeta-${fecha}`)),
     proximoX: 900, colocados: 0,
     tiempoLlegada: 0, remate: null, arquero,
   }
@@ -283,7 +286,7 @@ function empezarRemate(j: Juego) {
 
 // Pone los rivales hasta la x pedida. Las distancias se miden en segundos a la velocidad de ese tramo, y
 // nunca bajan del mínimo que hace falta para resolver el rival anterior y reaccionar al siguiente.
-// Siempre se sacan cuatro números por rival, así el recorrido del día no cambia por nada.
+// Siempre se sacan cuatro números por rival, así el recorrido depende solo de la semilla de la partida.
 function colocarHasta(j: Juego, hasta: number) {
   while (j.proximoX < hasta && j.proximoX < META - SIN_RIVALES) {
     const i = j.colocados
