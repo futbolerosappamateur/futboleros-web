@@ -1,11 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata, Viewport } from 'next'
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { miles, type CanjesDelGrupo } from '../../canjes'
 import { firma, serif, titulo } from '../../letras'
 import CanjesGrupo from './CanjesGrupo'
+import VolverAlJuego from './VolverAlJuego'
 import styles from './grupo.module.css'
 
 export const metadata: Metadata = {
@@ -48,8 +48,12 @@ function Tabla({ filas, vacia }: { filas: Fila[]; vacia: string }) {
 // La Gambeta de un grupo: los puntos que junta, lo que canjea (escudo, camiseta, trapo, figuritas, foto del equipo) y
 // el ranking de la semana y del mes. La ven sus integrantes cuando La Gambeta está prendida para ellos (la llave de
 // supabase/gambeta.sql); canjea el admin. Si no, la página no existe
-export default async function GrupoGambeta({ params }: { params: Promise<{ id: string }> }) {
+export default async function GrupoGambeta({ params, searchParams }: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ desde?: string }>
+}) {
   const { id } = await params
+  const desdeJuego = (await searchParams).desde === 'juego'
   const grupoId = Number(id)
   if (!Number.isInteger(grupoId) || grupoId <= 0) notFound()
 
@@ -68,12 +72,12 @@ export default async function GrupoGambeta({ params }: { params: Promise<{ id: s
     <main className={styles.pagina}>
       <div className={styles.columna}>
         <header className={styles.encabezado}>
-          <Link href="/gambeta" className={styles.volver}>
+          <VolverAlJuego desdeJuego={desdeJuego} className={styles.volver}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             Volver<span className={styles.volverLargo}> al juego</span>
-          </Link>
+          </VolverAlJuego>
           <span className={styles.logo} role="img" aria-label="Futboleros" />
         </header>
 

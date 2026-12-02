@@ -243,6 +243,23 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
     if (jugada) guardar(jugada)
   }, [estado.partida, fecha, guardar])
 
+  // Al volver con Atrás (por ejemplo, desde la página del grupo), Next muestra la página que tenía guardada, con el
+  // estado de cuando se abrió: si se jugó después, diría «Jugar» con la vida ya usada. Por eso, si al montar no hay
+  // partida, se le pregunta a la base una vez y, si ya jugó, pasa a «Ya jugaste hoy» con sus números y los del grupo.
+  // Si mientras tanto arrancó a jugar, no se toca nada
+  useEffect(() => {
+    if (estado.partida) return
+    let vivo = true
+    supabase.rpc('estado_gambeta').then(({ data }) => {
+      if (!vivo || !data?.puede || !data.partida) return
+      if (pantallaRef.current !== 'inicio' || arrancandoRef.current) return
+      if (Array.isArray(data.grupos)) setGrupos(data.grupos as GrupoGambeta[])
+      setPartidaHoy(data.partida as PartidaDeHoy)
+      setPantalla('hecho')
+    }, () => { /* sin conexión: queda como está */ })
+    return () => { vivo = false }
+  }, [estado.partida, supabase, setPantalla])
+
   // Canvas y bucle de juego
   useEffect(() => {
     const canvas = canvasRef.current
@@ -486,7 +503,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 {grupoElegido && (
                   <p className={styles.grupoLleva}>
                     Lleva <strong>{miles(grupoElegido.puntos)}</strong> puntos ·{' '}
-                    <Link href={`/gambeta/grupo/${grupoElegido.id}`} className={styles.verGrupo}>ver canjes y ranking</Link>
+                    <Link href={`/gambeta/grupo/${grupoElegido.id}?desde=juego`} className={styles.verGrupo}>ver canjes y ranking</Link>
                   </p>
                 )}
               </>
@@ -578,7 +595,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               </button>
             )}
             {guardado?.estado === 'ok' && guardado.grupo !== null && (
-              <Link href={`/gambeta/grupo/${guardado.grupo}`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
+              <Link href={`/gambeta/grupo/${guardado.grupo}?desde=juego`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/juego/app/laurel-izq.webp" alt="" className={styles.laurelBoton} />
                 Ver el grupo
@@ -625,7 +642,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 </div>
                 <p className={styles.grupoTitulo}>{grupoDeHoy.nombre || 'Tu grupo'}</p>
                 <p className={styles.grupoLleva}>Lleva <strong>{miles(grupoDeHoy.puntos)}</strong> puntos</p>
-                <Link href={`/gambeta/grupo/${grupoDeHoy.id}`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
+                <Link href={`/gambeta/grupo/${grupoDeHoy.id}?desde=juego`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/juego/app/laurel-izq.webp" alt="" className={styles.laurelBoton} />
                   Ver el grupo
