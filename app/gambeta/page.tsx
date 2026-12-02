@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next'
-import { fechaDeHoy } from './motor'
-import Juego from './Juego'
+import { notFound } from 'next/navigation'
+import { createClient } from '@/lib/supabase/server'
+import Juego, { type EstadoGambeta } from './Juego'
+import Aviso from './Aviso'
 
 export const metadata: Metadata = {
   title: 'Gambeta',
@@ -9,11 +11,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#0a1528' }
 
-// Se arma en cada visita: el recorrido sale de la fecha de hoy (si se armara al compilar, quedaría fijo)
+// Se arma en cada visita: el recorrido sale de la fecha de hoy y quién puede jugar se pregunta cada vez
 export const dynamic = 'force-dynamic'
 
-// Prototipo del juego diario con Don Fulbio, abierto para mostrarlo: no está enlazado desde el sitio, los
-// buscadores no lo indexan y no guarda nada en la base (todavía no está atado al Plan 10 ni a una vida por día)
-export default function GambetaPage() {
-  return <Juego fecha={fechaDeHoy()} />
+type Bloqueo = { puede: false; motivo: 'sin_sesion' | 'sin_acceso'; abierta: boolean }
+
+// La Gambeta es del Plan 10, con una vida por día, y se prende con la llave de la base (gambeta_config, en
+// supabase/gambeta.sql): apagada, la página no existe para nadie; en prueba, solo la juegan las cuentas del panel;
+// abierta, la juega el Plan 10 y a los demás se les dice qué les falta. Sin el SQL corrido (o con cualquier error de
+// la base), como apagada
+export default async function GambetaPage() {
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('estado_gambeta')
+  if (error || !data) notFound()
+  const estado = data as EstadoGambeta | Bloqueo
+  if (!estado.puede) {
+    if (!estado.abierta) notFound()
+    return <Aviso motivo={estado.motivo} />
+  }
+  return <Juego estado={estado} />
 }

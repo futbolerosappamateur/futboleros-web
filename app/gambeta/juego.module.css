@@ -364,3 +364,51 @@
   .boton { font-size: 18px; background: rgba(19, 40, 74, 0.55); }
   .icono, .botonSalto .icono { font-size: 20px; }
 }
+
+/* El grupo que recibe los puntos, en la tarjeta de inicio */
+.grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.grupoElegir {
+  max-width: 100%;
+  padding: 5px 8px;
+  border: 2px solid var(--navy);
+  border-radius: 6px;
+  background: rgba(255, 250, 235, 0.85);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+}
+
+.grupoElegir:focus-visible { outline: 2px solid var(--oro); outline-offset: 2px; }
+
+.grupoPuntos {
+  flex-basis: 100%;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(19, 40, 74, 0.65);
+}
+
+/* Si no se pudo arrancar o guardar */
+.aviso {
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #9b2a1c;
+}
+
+/* Los botones que son links (Ingresar, Conocé el Plan 10) */
+.enlace {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+}

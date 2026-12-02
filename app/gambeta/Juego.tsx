@@ -1,23 +1,39 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import localFont from 'next/font/local'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import styles from './juego.module.css'
 import {
-  nuevoJuego, avanzar, apretarSalto, soltarSalto, apretarGambeta, apretarCaño, patear, metros, puntos, arqueroDelDia,
-  PUNTOS_POR_GAMBETA, PUNTOS_POR_CAÑO, PUNTOS_POR_GOL, META_METROS,
+  nuevoJuego, avanzar, apretarSalto, soltarSalto, apretarGambeta, apretarCaño, patear, metros, puntos, hizoGol,
+  arqueroDelDia, PUNTOS_POR_GAMBETA, PUNTOS_POR_CAÑO, PUNTOS_POR_GOL, META_METROS,
   type Juego as EstadoJuego, type Motivo, type Definicion,
 } from './motor'
 import { calcularVista, cargarArquero, cargarImagenes, dibujar, texturaGrano, type Vista } from './dibujo'
 import {
   activarSonido, apagarSonido, contarSonido, empezarSonido, pausarSonido, sonidoApagado, terminarSonido, tocar,
 } from './sonido'
+import { firma, titulo } from './letras'
+import { createClient } from '@/lib/supabase/client'
 
-// Letras de los afiches de Don Fulbio: la firma de Futboleros y los títulos de madera
-const firma = localFont({ src: '../../public/fonts/Lobster-Regular.ttf', display: 'swap' })
-const titulo = localFont({ src: '../../public/fonts/Rye-Regular.ttf', display: 'swap' })
+// 'hecho': ya jugó hoy (una sola vida por día)
+type Pantalla = 'inicio' | 'jugando' | 'remate' | 'pausa' | 'fin' | 'hecho'
 
-type Pantalla = 'inicio' | 'jugando' | 'remate' | 'pausa' | 'fin'
+export interface GrupoGambeta { id: number; nombre: string | null; puntos: number }
+export interface PartidaDeHoy {
+  terminada: boolean; grupo: number | null; puntos: number; metros: number; gambetas: number; canos: number; gol: boolean
+}
+// Lo que devuelve estado_gambeta (supabase/gambeta.sql) a quien puede jugar
+export interface EstadoGambeta {
+  puede: true
+  abierta: boolean
+  fecha: string            // el día del juego en la Argentina, el mismo que usa la base
+  partida: PartidaDeHoy | null
+  grupo: number | null     // el grupo que recibe sus puntos
+  grupos: GrupoGambeta[]   // los suyos, con lo que lleva juntado cada uno
+  tope: number
+}
+
+// Lo que se manda a la base al terminar (la base vuelve a calcular los puntos y revisa que se puedan hacer)
+interface Jugada { metros: number; gambetas: number; caños: number; gol: boolean }
 
 interface Resultado {
   metros: number
@@ -26,10 +42,17 @@ interface Resultado {
   puntos: number
   motivo: Motivo | null
   definicion: Definicion | null   // cómo terminó el mano a mano, si llegó
-  mejor: number
-  record: boolean
   frase: string
 }
+
+type Guardado =
+  | { estado: 'guardando' }
+  | { estado: 'ok'; grupo: number | null; puntosGrupo: number | null }
+  | { estado: 'error' }
+
+// 120.000 con el punto de los miles, igual en el servidor y en el navegador
+const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+const pendienteDe = (fecha: string) => `gambeta-pendiente-${fecha}`
 
 const PASO = 1 / 120    // la simulación avanza siempre de a 1/120 s, vaya el celular a la velocidad que vaya
 const RESERVA_BOTONES = 64   // celular acostado: la línea por la que corre queda arriba de los botones
@@ -64,36 +87,72 @@ const esSalto = (codigo: string) => codigo === 'Space' || codigo === 'ArrowUp' |
 const esGambeta = (codigo: string) => codigo === 'ArrowRight' || codigo === 'KeyD'
 const esCaño = (codigo: string) => codigo === 'ArrowDown' || codigo === 'KeyS'
 
-export default function Juego({ fecha }: { fecha: string }) {
+export default function Juego({ estado }: { estado: EstadoGambeta }) {
+  const fecha = estado.fecha
+  const supabase = useMemo(() => createClient(), [])
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const medidaRef = useRef<HTMLDivElement>(null)
   const texturaRef = useRef<HTMLDivElement>(null)
   const juegoRef = useRef<EstadoJuego>(nuevoJuego(fecha))
-  const pantallaRef = useRef<Pantalla>('inicio')
+  const pantallaRef = useRef<Pantalla>(estado.partida ? 'hecho' : 'inicio')
   const tactilRef = useRef(false)
-  const partidasRef = useRef(0)
-  const [pantalla, setPantallaEstado] = useState<Pantalla>('inicio')
+  const arrancandoRef = useRef(false)
+  const jugadaRef = useRef<Jugada | null>(null)
+  const grupoGuardadoRef = useRef<number | null>(estado.grupo)
+  const [pantalla, setPantallaEstado] = useState<Pantalla>(pantallaRef.current)
   const [resultado, setResultado] = useState<Resultado | null>(null)
   const [cuenta, setCuenta] = useState<number | null>(null)
   const [tactil, setTactil] = useState(false)
   const [mudo, setMudo] = useState(false)
+  const [grupos, setGrupos] = useState<GrupoGambeta[]>(estado.grupos)
+  // El grupo que recibe los puntos: el que tenía elegido o, si nunca eligió, el primero de los suyos
+  const [grupo, setGrupo] = useState<number | null>(estado.grupo ?? estado.grupos[0]?.id ?? null)
+  const [partidaHoy, setPartidaHoy] = useState<PartidaDeHoy | null>(estado.partida)
+  const [aviso, setAviso] = useState<string | null>(null)
+  const [guardado, setGuardado] = useState<Guardado | null>(null)
 
   const setPantalla = useCallback((p: Pantalla) => {
     pantallaRef.current = p
     setPantallaEstado(p)
   }, [])
 
-  // La primera partida tiene el arquero del día; mientras se pueda jugar de nuevo, en cada una sale otro
-  const jugar = useCallback(() => {
+  // Una sola vida por día: antes de arrancar se anota la partida en la base, así cerrar y volver a entrar no da otra.
+  // Si eligió otro grupo que el que tenía guardado, primero se cambia. El sonido se activa antes de esperar a la
+  // base, mientras dura el toque (si no, el navegador no lo deja sonar)
+  const jugar = useCallback(async () => {
+    if (pantallaRef.current !== 'inicio' || arrancandoRef.current) return
+    arrancandoRef.current = true
     activarSonido()
-    empezarSonido()
-    const arquero = arqueroDelDia(fecha, partidasRef.current++)
-    cargarArquero(arquero)
-    juegoRef.current = nuevoJuego(fecha, 'jugando', arquero)
-    setResultado(null)
-    setCuenta(null)
-    setPantalla('jugando')
-  }, [fecha, setPantalla])
+    setAviso(null)
+    try {
+      if (grupo !== null && grupo !== grupoGuardadoRef.current) {
+        const { error } = await supabase.rpc('elegir_grupo_gambeta', { p_grupo: grupo })
+        if (error) throw error
+        grupoGuardadoRef.current = grupo
+      }
+      const { data, error } = await supabase.rpc('empezar_partida_gambeta')
+      if (error) throw error
+      if (!data?.ok) {
+        // Ya la había usado (en otra pestaña o en la app): se trae cómo le fue
+        const { data: actual } = await supabase.rpc('estado_gambeta')
+        if (actual?.partida) setPartidaHoy(actual.partida as PartidaDeHoy)
+        setPantalla('hecho')
+        return
+      }
+      empezarSonido()
+      const arquero = arqueroDelDia(fecha)
+      cargarArquero(arquero)
+      juegoRef.current = nuevoJuego(fecha, 'jugando', arquero)
+      setResultado(null)
+      setGuardado(null)
+      setCuenta(null)
+      setPantalla('jugando')
+    } catch {
+      setAviso('No se pudo arrancar la partida. Revisá la conexión y probá de nuevo.')
+    } finally {
+      arrancandoRef.current = false
+    }
+  }, [fecha, grupo, supabase, setPantalla])
 
   const pausar = useCallback(() => {
     const j = juegoRef.current
@@ -124,24 +183,55 @@ export default function Juego({ fecha }: { fecha: string }) {
     return () => clearTimeout(t)
   }, [cuenta, setPantalla])
 
-  const terminar = useCallback((j: EstadoJuego) => {
-    // Mejor puntaje del día en este navegador (en la versión final va a la base, con una vida por día)
-    const clave = `gambeta-mejor-${j.fecha}`
-    const total = puntos(j)
-    let anterior = 0
-    try { anterior = Number(localStorage.getItem(clave)) || 0 } catch { /* sin almacenamiento */ }
-    if (total > anterior) {
-      try { localStorage.setItem(clave, String(total)) } catch { /* sin almacenamiento */ }
+  // La base revisa la jugada, guarda los puntos y se los suma al grupo de la partida. Mientras no se guarde, queda una
+  // copia en este navegador: si se corta la conexión justo al terminar, se manda al volver a entrar
+  const guardar = useCallback(async (jugada: Jugada) => {
+    setGuardado({ estado: 'guardando' })
+    const { data, error } = await supabase.rpc('terminar_partida_gambeta', {
+      p_metros: jugada.metros, p_gambetas: jugada.gambetas, p_canos: jugada.caños, p_gol: jugada.gol,
+    })
+    if (error || !data?.ok) {
+      setGuardado({ estado: 'error' })
+      return false
     }
+    try { localStorage.removeItem(pendienteDe(fecha)) } catch { /* sin almacenamiento */ }
+    const grupoPartida: number | null = data.grupo ?? null
+    const puntosGrupo: number | null = typeof data.puntosGrupo === 'number' ? data.puntosGrupo : null
+    if (grupoPartida !== null && puntosGrupo !== null) {
+      setGrupos((gs) => gs.map((g) => (g.id === grupoPartida ? { ...g, puntos: puntosGrupo } : g)))
+    }
+    setGuardado({ estado: 'ok', grupo: grupoPartida, puntosGrupo })
+    setPartidaHoy({
+      terminada: true, grupo: grupoPartida, puntos: data.puntos, metros: jugada.metros, gambetas: jugada.gambetas,
+      canos: jugada.caños, gol: jugada.gol,
+    })
+    return true
+  }, [fecha, supabase])
+
+  const terminar = useCallback((j: EstadoJuego) => {
+    const jugada: Jugada = { metros: metros(j), gambetas: j.gambetas, caños: j.caños, gol: hizoGol(j) }
+    jugadaRef.current = jugada
+    try { localStorage.setItem(pendienteDe(fecha), JSON.stringify(jugada)) } catch { /* sin almacenamiento */ }
     setResultado({
-      metros: metros(j), gambetas: j.gambetas, caños: j.caños, puntos: total, motivo: j.motivo,
+      metros: jugada.metros, gambetas: jugada.gambetas, caños: jugada.caños, puntos: puntos(j), motivo: j.motivo,
       definicion: j.remate?.tiro?.definicion ?? null,
-      mejor: Math.max(anterior, total), record: anterior > 0 && total > anterior,
       frase: FRASES[Math.floor(Math.random() * FRASES.length)],
     })
     terminarSonido(j.remate !== null)
     setPantalla('fin')
-  }, [setPantalla])
+    guardar(jugada)
+  }, [fecha, guardar, setPantalla])
+
+  // Volvió a entrar con la partida de hoy sin guardar y la copia de este navegador: se manda ahora (una sola vez,
+  // aunque en desarrollo React corra el efecto dos veces)
+  const reenviadaRef = useRef(false)
+  useEffect(() => {
+    if (!estado.partida || estado.partida.terminada || reenviadaRef.current) return
+    reenviadaRef.current = true
+    let jugada: Jugada | null = null
+    try { jugada = JSON.parse(localStorage.getItem(pendienteDe(fecha)) ?? 'null') } catch { /* sin almacenamiento */ }
+    if (jugada) guardar(jugada)
+  }, [estado.partida, fecha, guardar])
 
   // Canvas y bucle de juego
   useEffect(() => {
@@ -247,11 +337,13 @@ export default function Juego({ fecha }: { fecha: string }) {
         }
         return
       }
-      // En las pantallas, Espacio o Enter equivalen al botón (si el botón tiene el foco, lo resuelve él)
-      if ((e.code === 'Space' || e.code === 'Enter') && !(e.target instanceof HTMLButtonElement)) {
+      // En las pantallas, Espacio o Enter equivalen al botón (si el botón o el selector del grupo tienen el foco, lo
+      // resuelven ellos). Desde el final no se vuelve a jugar: hay una sola vida por día
+      if ((e.code === 'Space' || e.code === 'Enter')
+          && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLSelectElement)) {
         e.preventDefault()
         if (p === 'pausa') seguir()
-        else jugar()
+        else if (p === 'inicio') jugar()
       }
     }
     const arriba = (e: KeyboardEvent) => {
@@ -278,7 +370,10 @@ export default function Juego({ fecha }: { fecha: string }) {
     onPointerCancel: () => soltarSalto(juegoRef.current),
   }
 
-  const cara = resultado?.record || resultado?.definicion === 'gol' ? 'valio' : 'dolor'
+  const cara = resultado?.definicion === 'gol' ? 'valio' : 'dolor'
+  const nombreDe = (id: number | null) => grupos.find((g) => g.id === id)?.nombre || 'tu grupo'
+  const grupoElegido = grupos.find((g) => g.id === grupo) ?? null
+  const grupoDeHoy = partidaHoy?.grupo != null ? grupos.find((g) => g.id === partidaHoy.grupo) ?? null : null
 
   return (
     <div className={styles.juego} onContextMenu={(e) => e.preventDefault()}>
@@ -344,10 +439,26 @@ export default function Juego({ fecha }: { fecha: string }) {
             <p className={styles.reglas}>
               Cada metro suma 1 punto, cada gambeta {PUNTOS_POR_GAMBETA} y cada caño {PUNTOS_POR_CAÑO}. A los{' '}
               {META_METROS} metros quedás mano a mano con el arquero: tenés un solo tiro y el gol suma{' '}
-              {PUNTOS_POR_GOL}. El recorrido del {fechaLinda(fecha)} es el mismo para todos.
+              {PUNTOS_POR_GOL}. El recorrido del {fechaLinda(fecha)} es el mismo para todos, y hay una sola vida por
+              día: si cerrás en el medio, la partida se pierde.
             </p>
+            {grupos.length > 0 ? (
+              <label className={styles.grupo}>
+                <span>Tus puntos suman para</span>
+                <select
+                  className={styles.grupoElegir}
+                  value={grupo ?? ''}
+                  onChange={(e) => setGrupo(Number(e.target.value))}
+                >
+                  {grupos.map((g) => <option key={g.id} value={g.id}>{g.nombre || 'Grupo sin nombre'}</option>)}
+                </select>
+                {grupoElegido && <span className={styles.grupoPuntos}>Lleva {miles(grupoElegido.puntos)} puntos</span>}
+              </label>
+            ) : (
+              <p className={styles.nota}>Tus puntos todavía no suman para ningún grupo: sumate a uno para que cuenten.</p>
+            )}
             <button className={styles.jugar} onClick={jugar} autoFocus>Jugar</button>
-            <p className={styles.nota}>Prototipo: en la versión final hay una sola vida por día.</p>
+            {aviso && <p className={styles.aviso} role="alert">{aviso}</p>}
           </div>
         </div>
       )}
@@ -389,11 +500,52 @@ export default function Juego({ fecha }: { fecha: string }) {
               )}
               <div className={styles.total}><strong>{resultado.puntos}</strong><span>puntos</span></div>
             </div>
-            <p className={styles.mejor}>
-              {resultado.record ? '¡Nuevo récord del día! Valió la pena.' : `Tu mejor de hoy: ${resultado.mejor} puntos`}
+            <p className={styles.mejor} aria-live="polite">
+              {guardado?.estado === 'ok'
+                ? guardado.grupo !== null && guardado.puntosGrupo !== null
+                  ? `Sumaste ${miles(resultado.puntos)} para ${nombreDe(guardado.grupo)}: el grupo lleva ${miles(guardado.puntosGrupo)}.`
+                  : 'Partida guardada. Para que tus puntos sumen, elegí un grupo antes de jugar.'
+                : guardado?.estado === 'error'
+                  ? 'No se pudo guardar la partida.'
+                  : 'Guardando la partida…'}
             </p>
-            <button className={styles.jugar} onClick={jugar} autoFocus>Jugar de nuevo</button>
-            <p className={styles.nota}>En la versión final, acá diría «Volvé mañana».</p>
+            {guardado?.estado === 'error' && (
+              <button
+                className={styles.jugar}
+                onClick={() => { if (jugadaRef.current) guardar(jugadaRef.current) }}
+                autoFocus
+              >
+                Reintentar
+              </button>
+            )}
+            <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
+          </div>
+        </div>
+      )}
+
+      {/* Ya usó la vida de hoy (al entrar, o al querer arrancar desde otra pestaña) */}
+      {pantalla === 'hecho' && (
+        <div className={styles.capa}>
+          <div className={styles.tarjeta}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/juego/cara-tranquilo.webp" alt="" className={styles.cara} />
+            <h2 className={`${styles.titulo} ${styles.tituloFin} ${titulo.className}`}>Ya jugaste hoy</h2>
+            {partidaHoy?.terminada ? (
+              <div className={styles.numeros}>
+                <div><strong>{partidaHoy.metros}</strong><span>metros</span></div>
+                <div><strong>{partidaHoy.gambetas}</strong><span>gambetas</span></div>
+                <div><strong>{partidaHoy.canos}</strong><span>caños</span></div>
+                <div className={styles.total}><strong>{partidaHoy.puntos}</strong><span>puntos</span></div>
+              </div>
+            ) : guardado?.estado === 'guardando' ? (
+              <p className={styles.reglas}>Guardando la partida que quedó sin mandar…</p>
+            ) : (
+              <p className={styles.reglas}>La partida de hoy quedó sin terminar: la vida del día ya se usó.</p>
+            )}
+            {grupoDeHoy && (
+              <p className={styles.mejor}>{grupoDeHoy.nombre || 'Tu grupo'} lleva {miles(grupoDeHoy.puntos)} puntos.</p>
+            )}
+            <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
           </div>
         </div>
       )}
