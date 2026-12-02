@@ -303,6 +303,7 @@
   font-size: 12px;
   font-weight: 800;
   color: var(--marron);
+  white-space: nowrap;
 }
 
 .cada {

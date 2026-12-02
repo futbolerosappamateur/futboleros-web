@@ -26,7 +26,7 @@ export default function Aviso({ motivo }: { motivo: 'sin_sesion' | 'sin_acceso' 
           ) : (
             <>
               <p className={styles.reglas}>
-                La Gambeta es parte del Plan 10: una vida por día, y los puntos que hacés suman para tu grupo.
+                La Gambeta es parte del Plan 10: una vida por día, y las Gambetas que hacés suman para tu grupo.
               </p>
               <Link href="/plan10" className={`${styles.jugar} ${styles.enlace}`}>Conocé el Plan 10</Link>
             </>

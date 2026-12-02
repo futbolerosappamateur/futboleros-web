@@ -33,7 +33,7 @@ function Icono({ codigo }: { codigo: string }) {
 // Los errores de pedir_canje_gambeta, en palabras
 function mensajeDe(error: string) {
   if (error.includes('solo_el_admin')) return 'Solo el admin del grupo puede canjear.'
-  if (error.includes('faltan_puntos')) return 'Al grupo le faltan puntos.'
+  if (error.includes('faltan_puntos')) return 'Al grupo le faltan Gambetas.'
   if (error.includes('espera')) return 'Todavía no pasó la espera desde el último.'
   if (error.includes('en_curso')) return 'Ya hay uno en camino.'
   if (error.includes('falta_')) return 'Primero hay que tener el premio anterior.'
@@ -58,9 +58,9 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
   const alternarColor = (codigo: string) =>
     setColores((cs) => (cs.includes(codigo) ? cs.filter((c) => c !== codigo) : cs.length < 3 ? [...cs, codigo] : cs))
 
-  // Canjea (descuenta los puntos) y enseguida pide la imagen. Si la imagen falla, la base devuelve los puntos
+  // Canjea (descuenta las Gambetas) y enseguida pide la imagen. Si la imagen falla, la base las devuelve
   const canjear = async (p: Premio, opciones: Record<string, unknown>) => {
-    if (!window.confirm(`¿Canjear ${p.nombre.toLowerCase()} por ${miles(p.precio)} puntos?`)) return
+    if (!window.confirm(`¿Canjear ${p.nombre.toLowerCase()} por ${miles(p.precio)} Gambetas?`)) return
     setError(null)
     setTrabajando(`Haciendo ${HACIENDO[p.codigo] ?? 'la imagen'}: puede tardar un minuto…`)
     try {
@@ -70,7 +70,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
       if (errorCanje) throw new Error(mensajeDe(errorCanje.message))
       if (data?.estado === 'pendiente') {
         const { error: errorImagen } = await supabase.functions.invoke('generar-canje', { body: { canje_id: data.id } })
-        if (errorImagen) throw new Error('No se pudo hacer la imagen. El grupo recuperó los puntos.')
+        if (errorImagen) throw new Error('No se pudo hacer la imagen. El grupo recuperó las Gambetas.')
       }
       setAbierto(null)
       router.refresh()
@@ -92,7 +92,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
       if (errorRespuesta || !data?.ok) throw new Error('No se pudo responder. Probá de nuevo.')
       if (acepta) {
         const { error: errorImagen } = await supabase.functions.invoke('generar-canje', { body: { canje_id: canjeId } })
-        if (errorImagen) throw new Error('No se pudo hacer la figurita. El grupo recuperó los puntos.')
+        if (errorImagen) throw new Error('No se pudo hacer la figurita. El grupo recuperó las Gambetas.')
       }
       router.refresh()
     } catch (e) {
@@ -105,7 +105,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
   const acciones = (p: Premio, opciones: Record<string, unknown>, listo = true) => (
     <div className={styles.acciones}>
       <button className={styles.canjear} disabled={!listo || !!trabajando} onClick={() => canjear(p, opciones)}>
-        Canjear por {miles(p.precio)} puntos
+        Canjear por {miles(p.precio)} Gambetas
       </button>
       <button className={styles.cancelar} disabled={!!trabajando} onClick={() => setAbierto(null)}>Cancelar</button>
     </div>
@@ -216,7 +216,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
             const nombrePremio = <h3 className={`${styles.premioNombre} ${serif.className}`}>{p.nombre}</h3>
             const precio = (
               <>
-                <span className={styles.precio}>{p.precio ? `${miles(p.precio)} puntos` : 'Sin costo'}</span>
+                <span className={styles.precio}>{p.precio ? `${miles(p.precio)} Gambetas` : 'Sin costo'}</span>
                 {p.esperaDias ? <span className={styles.cada}>{CADA[p.codigo] ?? 'uno'} cada {p.esperaDias} días</span> : null}
               </>
             )

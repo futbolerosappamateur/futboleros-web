@@ -1686,8 +1686,8 @@ function pistas(ctx: CanvasRenderingContext2D, j: Juego, v: Vista, tactil: boole
     if (x < v.xJugador + 30 || x > v.ancho - 20) continue
     const titulo = r.tipo === 'barrida' ? '↑ ' + r.pista : r.tipo === 'parado' ? r.pista + ' →' : r.pista + ' ↓'
     const tecla = tactil
-      ? (r.tipo === 'barrida' ? 'BOTÓN SALTAR' : r.tipo === 'parado' ? 'BOTÓN GAMBETA' : 'BOTÓN CAÑO (O GAMBETA)')
-      : (r.tipo === 'barrida' ? 'ESPACIO O ↑' : r.tipo === 'parado' ? '→ O D' : '↓ O S (O GAMBETA)')
+      ? (r.tipo === 'barrida' ? 'BOTÓN SALTAR' : r.tipo === 'parado' ? 'BOTÓN AMAGUE' : 'BOTÓN CAÑO (O AMAGUE)')
+      : (r.tipo === 'barrida' ? 'ESPACIO O ↑' : r.tipo === 'parado' ? '→ O D' : '↓ O S (O AMAGUE)')
     ctx.globalAlpha = 0.8 + 0.2 * Math.sin(j.tiempo * 8)
     ctx.font = '24px "Bebas Neue", sans-serif'
     ctx.lineWidth = 4
@@ -1752,7 +1752,7 @@ function marcador(ctx: CanvasRenderingContext2D, j: Juego, v: Vista, arriba: num
   numero(String(j.caños), derecha, arriba + 44, 30, ORO, 'right')
   etiqueta('CAÑOS', derecha, arriba + 57, 'right')
   numero(String(j.gambetas), derecha - 50, arriba + 44, 30, CREMA, 'right')
-  etiqueta('GAMBETAS', derecha - 50, arriba + 57, 'right')
+  etiqueta('AMAGUES', derecha - 50, arriba + 57, 'right')
 }
 
 // El arquero de la partida espera a Don Fulbio de perfil, agachado y con los guantes listos, un paso adelante

@@ -92,10 +92,10 @@ export default async function GrupoGambeta({ params, searchParams }: {
             <div className={styles.placaFila}>
               <span className={styles.placa}>{miles(canjes.puntos)}</span>
             </div>
-            <p className={styles.puntosTexto}>puntos para canjear</p>
+            <p className={styles.puntosTexto}>Gambetas para canjear</p>
           </div>
           <p className={styles.notaCabeza}>
-            Los suman los del grupo que juegan La Gambeta con el Plan 10. El grupo junta hasta {miles(canjes.tope)}.
+            Los suman los del grupo que juegan La Gambeta con el Plan 10. El grupo junta hasta {miles(canjes.tope)} Gambetas.
           </p>
         </section>
 
@@ -118,7 +118,7 @@ export default async function GrupoGambeta({ params, searchParams }: {
               <p className={styles.insigniaTexto}>
                 Mejor gambeteador de {mesAnterior()}:
                 <strong className={`${styles.insigniaNombre} ${serif.className}`}>{ranking.mesAnterior.nombre || 'Sin nombre'}</strong>
-                {miles(ranking.mesAnterior.puntos)} puntos
+                {miles(ranking.mesAnterior.puntos)} Gambetas
               </p>
             </div>
           )}

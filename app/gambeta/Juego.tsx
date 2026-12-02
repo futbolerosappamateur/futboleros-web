@@ -5,7 +5,7 @@ import Link from 'next/link'
 import styles from './juego.module.css'
 import {
   nuevoJuego, avanzar, apretarSalto, soltarSalto, apretarGambeta, apretarCaño, patear, metros, puntos, hizoGol,
-  arqueroDelDia, PUNTOS_POR_GAMBETA, PUNTOS_POR_CAÑO, PUNTOS_POR_GOL, META_METROS,
+  arqueroDelDia, PUNTOS_POR_GAMBETA, PUNTOS_POR_CAÑO, PUNTOS_POR_GOL, META_METROS, METROS_APRENDIZAJE,
   type Juego as EstadoJuego, type Motivo, type Definicion,
 } from './motor'
 import { calcularVista, cargarArquero, cargarImagenes, dibujar, texturaGrano, type Vista } from './dibujo'
@@ -55,6 +55,11 @@ type Guardado =
 // 120.000 con el punto de los miles, igual en el servidor y en el navegador
 const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 const pendienteDe = (fecha: string) => `gambeta-pendiente-${fecha}`
+
+// Los cinco rivales que enseñan salen hasta que el jugador pasa METROS_APRENDIZAJE una vez en este navegador (o en la
+// app): después, todos al azar desde el primero (pedido del usuario, 2/12/2026)
+const APRENDIO = 'gambeta-aprendio'
+const yaAprendio = () => { try { return localStorage.getItem(APRENDIO) === '1' } catch { return false } }
 
 const PASO = 1 / 120    // la simulación avanza siempre de a 1/120 s, vaya el celular a la velocidad que vaya
 const RESERVA_BOTONES = 64   // celular acostado: la línea por la que corre queda arriba de los botones
@@ -149,7 +154,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
       const arquero = arqueroDelDia(fecha)
       cargarArquero(arquero)
       // Rivales al azar en cada partida: la semilla es nueva cada vez
-      juegoRef.current = nuevoJuego(fecha, 'jugando', arquero, Math.floor(Math.random() * 4294967296))
+      juegoRef.current = nuevoJuego(fecha, 'jugando', arquero, Math.floor(Math.random() * 4294967296), !yaAprendio())
       setResultado(null)
       setGuardado(null)
       setCuenta(null)
@@ -219,6 +224,9 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
     const jugada: Jugada = { metros: metros(j), gambetas: j.gambetas, caños: j.caños, gol: hizoGol(j) }
     jugadaRef.current = jugada
     try { localStorage.setItem(pendienteDe(fecha), JSON.stringify(jugada)) } catch { /* sin almacenamiento */ }
+    if (jugada.metros >= METROS_APRENDIZAJE) {
+      try { localStorage.setItem(APRENDIO, '1') } catch { /* sin almacenamiento: seguirá enseñando */ }
+    }
     setResultado({
       metros: jugada.metros, gambetas: jugada.gambetas, caños: jugada.caños, puntos: puntos(j), motivo: j.motivo,
       definicion: j.remate?.tiro?.definicion ?? null,
@@ -429,7 +437,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
             className={`${styles.boton} ${styles.botonGambeta}`}
             onPointerDown={(e) => { e.preventDefault(); apretarGambeta(juegoRef.current) }}
           >
-            <span className={styles.icono} aria-hidden="true">→</span>Gambeta
+            <span className={styles.icono} aria-hidden="true">→</span>Amague
           </button>
           <button
             className={`${styles.boton} ${styles.botonCaño}`}
@@ -467,8 +475,8 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 <span>Saltá las barridas.</span>
               </li>
               <li>
-                <span className={styles.tecla}>{tactil ? 'Gambeta' : '→'}</span>
-                <span>Gambeteá a los que te esperan parados. Si los querés saltar, saltan con vos.</span>
+                <span className={styles.tecla}>{tactil ? 'Amague' : '→'}</span>
+                <span>Amagá a los que te esperan parados. Si los querés saltar, saltan con vos.</span>
               </li>
               <li>
                 <span className={styles.tecla}>{tactil ? 'Caño' : '↓'}</span>
@@ -480,14 +488,14 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               <img src="/juego/app/pelota.png" alt="" />
             </div>
             <p className={styles.reglas}>
-              Cada metro suma <strong>1 punto</strong>, cada gambeta <strong>{PUNTOS_POR_GAMBETA}</strong> y cada caño{' '}
+              Cada metro suma <strong>1 Gambeta</strong>, cada amague <strong>{PUNTOS_POR_GAMBETA}</strong> y cada caño{' '}
               <strong>{PUNTOS_POR_CAÑO}</strong>. A los <strong>{META_METROS} metros</strong> quedás mano a mano con el
               arquero: tenés un solo tiro y el gol suma <strong>{PUNTOS_POR_GOL}</strong>. Los rivales cambian en cada
               partida, y hay una sola vida por día: si cerrás en el medio, la partida se pierde.
             </p>
             {grupos.length > 0 ? (
               <>
-                <p className={styles.grupoTitulo} id="gambeta-grupo">Tus puntos suman para</p>
+                <p className={styles.grupoTitulo} id="gambeta-grupo">Tus Gambetas suman para</p>
                 <select
                   className={styles.grupoSelector}
                   value={grupo ?? ''}
@@ -498,13 +506,13 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                 </select>
                 {grupoElegido && (
                   <p className={styles.grupoLleva}>
-                    Lleva <strong>{miles(grupoElegido.puntos)}</strong> puntos ·{' '}
+                    Lleva <strong>{miles(grupoElegido.puntos)}</strong> Gambetas ·{' '}
                     <Link href={`/gambeta/grupo/${grupoElegido.id}?desde=juego`} className={styles.verGrupo}>ver canjes y ranking</Link>
                   </p>
                 )}
               </>
             ) : (
-              <p className={styles.nota}>Tus puntos todavía no suman para ningún grupo: sumate a uno para que cuenten.</p>
+              <p className={styles.nota}>Tus Gambetas todavía no suman para ningún grupo: sumate a uno para que cuenten.</p>
             )}
             <button className={`${styles.jugar} ${styles.jugarGrande}`} onClick={jugar} autoFocus>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -549,7 +557,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
             <p className={`${styles.frase} ${firma.className}`}>“{resultado.frase}”</p>
             <div className={styles.numeros}>
               <div><strong>{resultado.metros}</strong><span>metros</span></div>
-              <div><strong>{resultado.gambetas}</strong><span>gambetas</span></div>
+              <div><strong>{resultado.gambetas}</strong><span>amagues</span></div>
               <div><strong>{resultado.caños}</strong><span>caños</span></div>
               {resultado.definicion && (
                 <div>
@@ -557,7 +565,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                   <span>{resultado.definicion === 'gol' ? 'gol' : 'goles'}</span>
                 </div>
               )}
-              <div className={styles.total}><strong>{resultado.puntos}</strong><span>puntos</span></div>
+              <div className={styles.total}><strong>{resultado.puntos}</strong><span>Gambetas</span></div>
             </div>
             <div className={styles.separador} aria-hidden="true">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -574,7 +582,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               ) : (
                 <p className={styles.mejor}>
                   {guardado?.estado === 'ok'
-                    ? 'Partida guardada. Para que tus puntos sumen, elegí un grupo antes de jugar.'
+                    ? 'Partida guardada. Para que tus Gambetas sumen, elegí un grupo antes de jugar.'
                     : guardado?.estado === 'error'
                       ? 'No se pudo guardar la partida.'
                       : 'Guardando la partida…'}
@@ -630,9 +638,9 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
             {partidaHoy?.terminada ? (
               <div className={styles.numeros}>
                 <div><strong>{partidaHoy.metros}</strong><span>metros</span></div>
-                <div><strong>{partidaHoy.gambetas}</strong><span>gambetas</span></div>
+                <div><strong>{partidaHoy.gambetas}</strong><span>amagues</span></div>
                 <div><strong>{partidaHoy.canos}</strong><span>caños</span></div>
-                <div className={styles.total}><strong>{partidaHoy.puntos}</strong><span>puntos</span></div>
+                <div className={styles.total}><strong>{partidaHoy.puntos}</strong><span>Gambetas</span></div>
               </div>
             ) : guardado?.estado === 'guardando' ? (
               <p className={styles.reglas}>Guardando la partida que quedó sin mandar…</p>
@@ -646,7 +654,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
                   <img src="/juego/app/pelota.png" alt="" />
                 </div>
                 <p className={styles.grupoTitulo}>{grupoDeHoy.nombre || 'Tu grupo'}</p>
-                <p className={styles.grupoLleva}>Lleva <strong>{miles(grupoDeHoy.puntos)}</strong> puntos</p>
+                <p className={styles.grupoLleva}>Lleva <strong>{miles(grupoDeHoy.puntos)}</strong> Gambetas</p>
                 <Link href={`/gambeta/grupo/${grupoDeHoy.id}?desde=juego`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/juego/app/laurel-izq.webp" alt="" className={styles.laurelBoton} />

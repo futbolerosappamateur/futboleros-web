@@ -86,7 +86,7 @@ export function textoMotivo(p: Premio, puntos: number): string {
     case 'faltan_figuritas': return 'Cuando todos tengan su figurita del grupo'
     case 'en_curso': return p.ultimo?.estado === 'esperando_ok' ? 'Esperando que la persona acepte' : 'En camino'
     case 'espera': return p.desde ? `El próximo, desde el ${diaMes(p.desde)}` : 'Hay que esperar'
-    case 'faltan_puntos': return `Faltan ${miles(Math.max(0, p.precio - puntos))} puntos`
+    case 'faltan_puntos': return `Faltan ${miles(Math.max(0, p.precio - puntos))} Gambetas`
     default: return 'Todavía no'
   }
 }

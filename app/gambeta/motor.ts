@@ -102,6 +102,7 @@ export interface Juego {
   tiempoLlegada: number
   remate: Remate | null
   arquero: ModeloArquero
+  ensenar: boolean      // los cinco primeros rivales enseñan (solo hasta que el jugador pasa METROS_APRENDIZAJE)
 }
 
 export const X_JUGADOR = 110        // el mayor margen izquierdo de las pantallas (para limpiar rivales)
@@ -178,9 +179,16 @@ export function arqueroDelDia(fecha: string, partida = 0): ModeloArquero {
   return ARQUEROS[(Math.floor(Date.UTC(a, m - 1, d) / 86400000) + partida) % ARQUEROS.length]
 }
 
+// Pasando estos metros ya se vieron los cinco rivales que enseñan (el quinto queda antes de los ~135 m): desde ahí,
+// Juego.tsx no los vuelve a poner y todos salen al azar desde el primero
+export const METROS_APRENDIZAJE = 150
+
 // Con semilla, los rivales salen de ella: Juego.tsx manda una al azar en cada partida (pedido del usuario, 2/12/2026),
-// así cada vez cambia cómo aparecen. Sin semilla, los del día (el fondo de la pantalla de inicio, que no tiene rivales)
-export function nuevoJuego(fecha: string, estado: Estado = 'listo', arquero = arqueroDelDia(fecha), semilla?: number): Juego {
+// así cada vez cambia cómo aparecen. Sin semilla, los del día (el fondo de la pantalla de inicio, que no tiene rivales).
+// Con ensenar, los cinco primeros son los que enseñan (con SALTÁ, AMAGALO y ¡CAÑO!); sin, salen al azar como los demás
+export function nuevoJuego(
+  fecha: string, estado: Estado = 'listo', arquero = arqueroDelDia(fecha), semilla?: number, ensenar = true,
+): Juego {
   return {
     estado, fecha,
     distancia: 0, velocidad: estado === 'listo' ? VELOCIDAD_LISTO : V_INICIAL, tiempo: 0,
@@ -192,7 +200,7 @@ export function nuevoJuego(fecha: string, estado: Estado = 'listo', arquero = ar
     motivo: null, tiempoCaida: 0, temblor: 0,
     azar: generador(semilla ?? hash(`gambeta-${fecha}`)),
     proximoX: 900, colocados: 0,
-    tiempoLlegada: 0, remate: null, arquero,
+    tiempoLlegada: 0, remate: null, arquero, ensenar,
   }
 }
 
@@ -292,11 +300,12 @@ function colocarHasta(j: Juego, hasta: number) {
     const i = j.colocados
     const dif = dificultad(j.proximoX)
     const sorteo = j.azar()
-    // Los primeros enseñan: dos barridas, uno parado, otra barrida y uno con las piernas abiertas
+    // Los primeros enseñan (si todavía hace falta): dos barridas, uno parado, otra barrida y uno con las piernas abiertas
+    const ensenando = j.ensenar && i < 5
     const tipo: TipoRival =
-      i < 2 || i === 3 ? 'barrida'
-        : i === 2 ? 'parado'
-          : i === 4 ? 'abierto'
+      ensenando && (i < 2 || i === 3) ? 'barrida'
+        : ensenando && i === 2 ? 'parado'
+          : ensenando && i === 4 ? 'abierto'
             : sorteo < 0.42 ? 'barrida' : sorteo < 0.76 ? 'parado' : 'abierto'
     const ancho = ANCHO[tipo]
     // El mismo número da la piel del muñeco y cuál de los rivales es, que nunca es el mismo que el anterior
@@ -311,7 +320,7 @@ function colocarHasta(j: Juego, hasta: number) {
       piel: PIELES[Math.floor(aspecto * PIELES.length)],
       modelo: RIVALES[modelo],
       salto: 0, vSalto: 0, saltó: false, pasado: null, caida: 0,
-      pista: i === 0 ? 'SALTÁ' : i === 2 ? 'GAMBETEALO' : i === 4 ? '¡CAÑO!' : null,
+      pista: !ensenando ? null : i === 0 ? 'SALTÁ' : i === 2 ? 'AMAGALO' : i === 4 ? '¡CAÑO!' : null,
     })
     j.colocados++
 
@@ -320,7 +329,7 @@ function colocarHasta(j: Juego, hasta: number) {
     const corto = j.azar() < 0.12 + 0.33 * dif
     const variacion = j.azar()
     const segundos = corto ? minimo + variacion * 0.25 : (1.75 - 0.8 * dif) * (0.85 + variacion * 0.5)
-    const extra = i < 5 ? 0.9 : 0   // los primeros, más separados: es la parte en que se aprende
+    const extra = ensenando ? 0.9 : 0   // los que enseñan, más separados: es la parte en que se aprende
     j.proximoX += ancho + (Math.max(minimo, segundos) + extra) * v
   }
 }
@@ -373,7 +382,8 @@ function pasar(j: Juego, r: Rival, jugada: Jugada) {
   const valor = jugada === 'caño' ? PUNTOS_POR_CAÑO : PUNTOS_POR_GAMBETA
   if (jugada === 'caño') j.caños++
   else j.gambetas++
-  const nombre = jugada === 'caño' ? '¡CAÑO!' : '¡GAMBETA!'
+  // La jugada de pasarlo se llama amague: «Gambetas» son los puntos (pedido del usuario, 2/12/2026)
+  const nombre = jugada === 'caño' ? '¡CAÑO!' : '¡AMAGUE!'
   texto(j, j.racha > 1 ? `${nombre} ¡OLÉ! ×${j.racha}` : nombre, r.x + 10, 122, jugada === 'caño' || j.racha > 1)
   texto(j, `+${valor}`, r.x + 14, 98)
   j.sonidos.push({ tipo: 'pasó', jugada, racha: j.racha })
