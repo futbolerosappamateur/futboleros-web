@@ -274,6 +274,9 @@
   margin-top: 10px;
 }
 
+/* Sin min-width: 0, un nombre largo (que no se corta) ensancha la columna y la página se sale de la pantalla */
+.rankings > div { min-width: 0; }
+
 @media (max-width: 460px) {
   .rankings { grid-template-columns: 1fr; }
 }
