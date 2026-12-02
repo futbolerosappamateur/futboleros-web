@@ -381,9 +381,10 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
   }
 
   const cara = resultado?.definicion === 'gol' ? 'valio' : 'dolor'
-  const nombreDe = (id: number | null) => grupos.find((g) => g.id === id)?.nombre || 'tu grupo'
   const grupoElegido = grupos.find((g) => g.id === grupo) ?? null
   const grupoDeHoy = partidaHoy?.grupo != null ? grupos.find((g) => g.id === partidaHoy.grupo) ?? null : null
+  // Arriba, menos mientras se juega, van volver y el logo
+  const conCabecera = pantalla === 'inicio' || pantalla === 'fin' || pantalla === 'hecho'
 
   return (
     <div className={styles.juego} onContextMenu={(e) => e.preventDefault()}>
@@ -426,7 +427,7 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
       )}
 
       {/* Arriba, menos mientras se juega: volver (en la app, cierra la pantalla) y el logo */}
-      {(pantalla === 'inicio' || pantalla === 'fin' || pantalla === 'hecho') && (
+      {conCabecera && (
         <div className={styles.cabecera}>
           <Link href="/" className={styles.volverBoton} onClick={volver} aria-label="Volver">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -522,12 +523,14 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
         </div>
       )}
 
+      {/* El final y «Ya jugaste hoy» con el diseño de la tarjeta de inicio: Don Fulbio en marco dorado, título en
+          Abril Fatface, la pelota entre líneas, el grupo entre líneas doradas, el botón con laureles y el adorno abajo */}
       {pantalla === 'fin' && resultado && (
         <div className={`${styles.capa} ${styles.conCabecera}`}>
           <div className={styles.tarjeta}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/juego/cara-${cara}.webp`} alt="" className={styles.cara} />
-            <h2 className={`${styles.titulo} ${styles.tituloFin} ${titulo.className}`}>
+            <img src={`/juego/cara-${cara}.webp`} alt="" className={`${styles.cara} ${styles.caraOro}`} />
+            <h2 className={`${styles.titulo} ${styles.tituloGrande} ${styles.tituloResultado} ${tituloGrueso.className}`}>
               {resultado.definicion ? TITULOS[resultado.definicion] : resultado.motivo ? TITULOS[resultado.motivo] : '¡Fin!'}
             </h2>
             <p className={`${styles.frase} ${firma.className}`}>“{resultado.frase}”</p>
@@ -543,18 +546,31 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               )}
               <div className={styles.total}><strong>{resultado.puntos}</strong><span>puntos</span></div>
             </div>
-            <p className={styles.mejor} aria-live="polite">
-              {guardado?.estado === 'ok'
-                ? guardado.grupo !== null && guardado.puntosGrupo !== null
-                  ? `Sumaste ${miles(resultado.puntos)} para ${nombreDe(guardado.grupo)}: el grupo lleva ${miles(guardado.puntosGrupo)}.`
-                  : 'Partida guardada. Para que tus puntos sumen, elegí un grupo antes de jugar.'
-                : guardado?.estado === 'error'
-                  ? 'No se pudo guardar la partida.'
-                  : 'Guardando la partida…'}
-            </p>
+            <div className={styles.separador} aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/juego/app/pelota.png" alt="" />
+            </div>
+            <div aria-live="polite">
+              {guardado?.estado === 'ok' && guardado.grupo !== null && guardado.puntosGrupo !== null ? (
+                <>
+                  <p className={styles.grupoTitulo}>{grupos.find((g) => g.id === guardado.grupo)?.nombre || 'Tu grupo'}</p>
+                  <p className={styles.grupoLleva}>
+                    Sumaste <strong>{miles(resultado.puntos)}</strong> · el grupo lleva <strong>{miles(guardado.puntosGrupo)}</strong>
+                  </p>
+                </>
+              ) : (
+                <p className={styles.mejor}>
+                  {guardado?.estado === 'ok'
+                    ? 'Partida guardada. Para que tus puntos sumen, elegí un grupo antes de jugar.'
+                    : guardado?.estado === 'error'
+                      ? 'No se pudo guardar la partida.'
+                      : 'Guardando la partida…'}
+                </p>
+              )}
+            </div>
             {guardado?.estado === 'error' && (
               <button
-                className={styles.jugar}
+                className={`${styles.jugar} ${styles.jugarGrande}`}
                 onClick={() => { if (jugadaRef.current) guardar(jugadaRef.current) }}
                 autoFocus
               >
@@ -562,9 +578,17 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
               </button>
             )}
             {guardado?.estado === 'ok' && guardado.grupo !== null && (
-              <Link href={`/gambeta/grupo/${guardado.grupo}`} className={`${styles.jugar} ${styles.enlace}`}>Ver el grupo</Link>
+              <Link href={`/gambeta/grupo/${guardado.grupo}`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/juego/app/laurel-izq.webp" alt="" className={styles.laurelBoton} />
+                Ver el grupo
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/juego/app/laurel-der.webp" alt="" className={styles.laurelBoton} />
+              </Link>
             )}
             <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
           </div>
         </div>
       )}
@@ -574,8 +598,13 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
         <div className={`${styles.capa} ${styles.conCabecera}`}>
           <div className={styles.tarjeta}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/juego/cara-tranquilo.webp" alt="" className={styles.cara} />
-            <h2 className={`${styles.titulo} ${styles.tituloFin} ${titulo.className}`}>Ya jugaste hoy</h2>
+            <img src="/juego/cara-tranquilo.webp" alt="" className={`${styles.cara} ${styles.caraOro}`} />
+            <h2 className={`${styles.titulo} ${styles.tituloGrande} ${styles.tituloResultado} ${tituloGrueso.className}`}>
+              Ya jugaste hoy
+            </h2>
+            <div className={styles.cintaFila}>
+              <p className={`${styles.cinta} ${firma.className}`}>Volvé mañana</p>
+            </div>
             {partidaHoy?.terminada ? (
               <div className={styles.numeros}>
                 <div><strong>{partidaHoy.metros}</strong><span>metros</span></div>
@@ -590,20 +619,33 @@ export default function Juego({ estado }: { estado: EstadoGambeta }) {
             )}
             {grupoDeHoy && (
               <>
-                <p className={styles.mejor}>{grupoDeHoy.nombre || 'Tu grupo'} lleva {miles(grupoDeHoy.puntos)} puntos.</p>
-                <Link href={`/gambeta/grupo/${grupoDeHoy.id}`} className={`${styles.jugar} ${styles.enlace}`}>Ver el grupo</Link>
+                <div className={styles.separador} aria-hidden="true">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/juego/app/pelota.png" alt="" />
+                </div>
+                <p className={styles.grupoTitulo}>{grupoDeHoy.nombre || 'Tu grupo'}</p>
+                <p className={styles.grupoLleva}>Lleva <strong>{miles(grupoDeHoy.puntos)}</strong> puntos</p>
+                <Link href={`/gambeta/grupo/${grupoDeHoy.id}`} className={`${styles.jugar} ${styles.jugarGrande} ${styles.enlace}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/juego/app/laurel-izq.webp" alt="" className={styles.laurelBoton} />
+                  Ver el grupo
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/juego/app/laurel-der.webp" alt="" className={styles.laurelBoton} />
+                </Link>
               </>
             )}
-            <p className={styles.nota}>Volvé mañana: a la medianoche cambia el recorrido.</p>
+            <p className={styles.nota}>A la medianoche cambia el recorrido.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/juego/app/filete-1.webp" alt="" className={styles.filete} />
           </div>
         </div>
       )}
 
       {/* El parlante va en todas las pantallas (encima de las tarjetas y del botón de patear): mientras se
-          juega, al lado de la pausa; en las otras, en la esquina. No se queda con el foco, así Espacio sigue
-          siendo saltar */}
+          juega, al lado de la pausa; con el encabezado, a la derecha (a la izquierda está volver); en las otras,
+          en la esquina. No se queda con el foco, así Espacio sigue siendo saltar */}
       <button
-        className={`${styles.sonido} ${pantalla === 'jugando' ? styles.sonidoAlLado : ''}`}
+        className={`${styles.sonido} ${pantalla === 'jugando' ? styles.sonidoAlLado : ''} ${conCabecera ? styles.sonidoArriba : ''}`}
         onPointerDown={(e) => e.preventDefault()}
         onClick={alternarSonido}
         aria-label={mudo ? 'Prender el sonido' : 'Apagar el sonido'}
