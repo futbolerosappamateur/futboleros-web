@@ -56,7 +56,7 @@
   color: var(--gold);
 }
 
-/* Descargá la app: el único link con forma de botón */
+/* Descargá la app y Tutoriales: los dos links con forma de botón */
 .footerNav a.footerApp {
   color: var(--gold-light);
   border: 1px solid var(--gold-border);

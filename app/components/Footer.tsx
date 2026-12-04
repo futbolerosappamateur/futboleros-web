@@ -14,6 +14,8 @@ export default function Footer() {
         </p>
         <nav className={styles.footerNav}>
           <a href={URL_GOOGLE_PLAY} target="_blank" rel="noopener noreferrer" className={styles.footerApp}>Descargá la app</a>
+          {/* Los tutoriales para aprender a usar la app, destacados como el botón de la app */}
+          <Link href="/tutoriales" className={styles.footerApp}>Tutoriales</Link>
           <Link href="/contacto">Contacto</Link>
           <Link href="/terminos">Términos y condiciones</Link>
           <Link href="/privacidad">Política de privacidad</Link>

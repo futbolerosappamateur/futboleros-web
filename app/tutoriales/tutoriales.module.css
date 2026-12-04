@@ -1,0 +1,417 @@
+/* Tutoriales: el índice (/tutoriales) y la página de cada uno (/tutoriales/[slug]) */
+
+.page {
+  min-height: 100svh;
+  background: var(--bg);
+  padding-top: 170px;   /* el encabezado fijo, con el escudo */
+}
+
+.inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 60px 24px 100px;
+}
+
+/* La página de un tutorial es una columna de lectura */
+.innerAngosto { max-width: 760px; }
+
+.back {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-light);
+  margin-bottom: 36px;
+  transition: opacity 0.2s;
+}
+.back:hover { opacity: 0.7; }
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.22em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 3.6rem);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  line-height: 1;
+}
+
+.intro {
+  max-width: 640px;
+  margin-top: 16px;
+  font-size: 1.02rem;
+  color: var(--text-muted);
+}
+.intro a,
+.guia a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.intro a:hover,
+.guia a:hover { color: var(--gold-light); }
+
+/* ── El índice ── */
+
+.seccion { margin-top: 52px; }
+
+.seccionTitulo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: var(--text);
+  margin-bottom: 18px;
+}
+/* La línea dorada que sigue al título hasta el borde */
+.seccionTitulo::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gold-border);
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 20px 22px 18px;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.card:hover {
+  border-color: var(--gold);
+  transform: translateY(-3px);
+}
+
+/* Para quién es el tutorial: todos, el admin, el árbitro o con Plan 10 */
+.para {
+  align-self: flex-start;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: #6b5518;
+  background: var(--gold-dim);
+  border: 1px solid var(--gold-border);
+  border-radius: 6px;
+  padding: 3px 8px 1px;
+}
+
+.cardTitulo {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  color: var(--text);
+  margin-top: 12px;
+}
+
+.cardResumen {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.cardVer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 16px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  color: var(--gold-light);
+}
+
+/* Una flechita hecha con dos bordes: toma el color del texto */
+.flecha {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-bottom: 2px;
+}
+.flechaIzq { transform: rotate(-135deg); }
+
+/* ── La página de un tutorial ── */
+
+.cabeza {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.cabezaSeccion {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+}
+
+.titleTutorial {
+  font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+  line-height: 1.02;
+}
+
+.bajada {
+  margin-top: 18px;
+  font-size: 1.08rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+.guia { margin-top: 40px; }
+
+.guia h2 {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+  color: var(--text);
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px solid var(--gold-border);
+}
+.guia h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.guia p,
+.guia li,
+.guia dd { line-height: 1.7; }
+.guia p { margin-top: 14px; }
+
+/* Los pasos: numerados, con el número en un círculo dorado */
+.guia ol {
+  list-style: none;
+  counter-reset: paso;
+  margin-top: 16px;
+}
+.guia ol > li {
+  counter-increment: paso;
+  position: relative;
+  padding-left: 44px;
+  margin-top: 14px;
+  min-height: 30px;
+}
+.guia ol > li::before {
+  content: counter(paso);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #12120e;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 32px;
+  text-align: center;
+}
+
+.guia ul {
+  list-style: none;
+  margin-top: 12px;
+}
+.guia ul > li {
+  position: relative;
+  padding-left: 20px;
+  margin-top: 8px;
+}
+.guia ul > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.68em;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+/* Una lista adentro de un paso */
+.guia ol > li ul { margin-top: 6px; }
+
+.guia strong { font-weight: 800; }
+
+/* El nombre de un botón, una pestaña o un campo de la app. Va en un bloque para que no se parta al cambiar de
+   renglón (partido en dos parecen dos botones): si no entra en lo que queda del renglón, pasa entero al siguiente */
+.guia .boton,
+.boton {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 1.35;
+  font-weight: 600;
+  font-size: 0.93em;
+  background: var(--surface);
+  border: 1px solid var(--surface-2);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+/* Los nombres muy largos no entran en un renglón del celular: siguen de corrido, con el recuadro abierto en el corte */
+.guia .botonLargo,
+.botonLargo {
+  display: inline;
+  line-height: inherit;
+  padding: 1px 6px;
+}
+
+/* Un dato para tener en cuenta */
+.aviso {
+  margin-top: 20px;
+  background: #faf4e1;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  padding: 14px 18px;
+}
+.aviso p:first-child { margin-top: 0; }
+.aviso .boton {
+  background: #fff;
+  border-color: var(--gold-border);
+}
+.avisoTitulo {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+
+/* «Si algo no anda» */
+.problemas { margin-top: 6px; }
+.problemas dt {
+  font-weight: 800;
+  margin-top: 18px;
+}
+.problemas dd {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+.problemas dd .boton { color: var(--text); }
+
+/* «¿Seguís con dudas?», al final de cada tutorial y del índice */
+.dudas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 56px;
+  background: var(--surface);
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 22px 26px;
+}
+.dudasTitulo {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.05em;
+  line-height: 1.1;
+}
+.dudasTexto {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+.dudasBoton {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  color: #12120e;
+  background: var(--gold);
+  border-radius: 8px;
+  padding: 11px 22px 9px;
+  transition: opacity 0.2s;
+}
+.dudasBoton:hover { opacity: 0.85; }
+
+/* El tutorial anterior y el siguiente */
+.otros {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 18px;
+}
+.otro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--gold-border);
+  border-radius: 14px;
+  padding: 16px 20px 14px;
+  transition: border-color 0.2s;
+}
+.otro:hover { border-color: var(--gold); }
+.otroSiguiente {
+  grid-column: 2;
+  text-align: right;
+  align-items: flex-end;
+}
+.otroRotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
+  color: var(--gold-light);
+}
+.otroTitulo {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+@media (max-width: 900px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* En el celular el encabezado mide 136 px: el contenido arranca cerca del escudo */
+@media (max-width: 640px) {
+  .page { padding-top: 136px; }
+  .inner { padding: 24px 20px 72px; }
+  .back { margin-bottom: 24px; }
+  .seccion { margin-top: 40px; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .card { padding: 18px 18px 16px; }
+  .guia { margin-top: 32px; }
+  .guia h2 { font-size: 1.5rem; margin-top: 36px; }
+  .guia ol > li { padding-left: 40px; }
+  .dudas {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+  .otros { grid-template-columns: 1fr; }
+  .otroSiguiente { grid-column: auto; }
+}
