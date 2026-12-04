@@ -552,6 +552,7 @@ a.persona:hover span { text-decoration: underline; }
 
 /* ── Fixture ── */
 .fixture { display: flex; flex-direction: column; gap: 22px; margin-top: 12px; }
+.ronda { min-width: 0; }   /* cada fecha o ronda: que un nombre largo no ensanche la columna */
 .rondaTitulo {
   font-family: var(--font-display);
   font-size: 1.1rem;
