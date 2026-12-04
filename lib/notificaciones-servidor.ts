@@ -27,6 +27,7 @@ const ICONO: Record<string, string> = {
   solicitud_aceptada: '/ic-confirma.webp',
   solicitud_rechazada: '/ic-penale.webp',
   salida_grupo: '/ic-equipos.webp',
+  torneo: '/ic-premios.webp',
 }
 
 // "🏆 Ganaste el sorteo de octubre" → "Ganaste el sorteo de octubre": el ícono ya dice de qué es
@@ -102,6 +103,14 @@ export async function armarAvisos(supabase: SupabaseClient, userId: string, limi
       href = pendientesDb.length ? '/notificaciones#testimonios' : linkPerfil({ id: userId, username: yo?.username ?? null })
     } else if (a.tipo === 'sorteo') {
       if (datos.falta_domicilio && !yo?.domicilio?.trim()) href = '/editar-perfil#domicilio'
+    } else if (a.tipo === 'torneo') {
+      // Los avisos de torneos (supabase/torneos.sql): al jugador lo llevan a su lista; al organizador, al panel del
+      // torneo; el resto, a la página del torneo
+      const que = String(datos.que ?? '')
+      if (que === 'lista') href = '/torneos/mios'
+      else if (['postulacion', 'retiro', 'colaborador'].includes(que) && /^\d+$/.test(String(datos.torneo_id ?? ''))) {
+        href = `/torneos/organizar/${datos.torneo_id}`
+      } else if (/^[a-z0-9-]+$/.test(String(datos.slug ?? ''))) href = `/torneos/${datos.slug}`
     } else if (datos.grupo_id != null) {
       const ruta = rutasGrupos.get(Number(datos.grupo_id))?.ruta
       if (ruta) href = `/grupos/${ruta}`

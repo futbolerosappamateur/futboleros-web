@@ -11,6 +11,7 @@ export const TIPOS_WEB = [
   'solicitud_aceptada',   // te aceptaron en un grupo, o aceptaron tu invitación
   'solicitud_rechazada',  // lo mismo, rechazado
   'salida_grupo',         // alguien salió de tu grupo
+  'torneo',               // torneos: te anotaron en una lista, se postuló un equipo, entró o no, se canceló
 ]
 
 // La campanita y la página avisan con este evento cuando marcan avisos como leídos, así el número del

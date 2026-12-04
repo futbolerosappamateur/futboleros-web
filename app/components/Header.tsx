@@ -24,6 +24,8 @@ export default function Header({ darkLinks = false }: { darkLinks?: boolean }) {
   const [user, setUser] = useState<UserInfo | null>(null)
   const [noLeidos, setNoLeidos] = useState(0)
   const [avisosNuevos, setAvisosNuevos] = useState(0)
+  const [sesion, setSesion] = useState<string | null>(null)   // null: todavía no se sabe; '': sin sesión; o el id
+  const [torneos, setTorneos] = useState(false)           // si se muestra el link de Torneos
   const userId = user?.id
 
   useEffect(() => {
@@ -35,6 +37,7 @@ export default function Header({ darkLinks = false }: { darkLinks?: boolean }) {
   useEffect(() => {
     const supabase = createClient()
     supabase.auth.getUser().then(async ({ data: { user: u } }) => {
+      setSesion(u?.id ?? '')
       if (!u) return
       const { data: perfil } = await supabase
         .from('perfiles')
@@ -54,6 +57,29 @@ export default function Header({ darkLinks = false }: { darkLinks?: boolean }) {
         : { id: u.id, nombre: u.user_metadata?.nombre_completo ?? null, username: null, avatar_url: null, tienePerfil: false, esAdmin: false })
     })
   }, [])
+
+  // El link de Torneos aparece cuando la llave de la base se los deja ver a quien mira (supabase/torneos.sql): con la
+  // llave apagada, a nadie; en prueba, a las cuentas elegidas; abierta, a todos. Se pregunta una vez cada 10 minutos
+  // por pestaña y por cuenta, cuando ya se sabe si hay sesión
+  useEffect(() => {
+    if (sesion === null) return
+    const clave = 'fut_torneos'
+    try {
+      const [visible, hasta, quien] = (sessionStorage.getItem(clave) ?? '').split(':')
+      if (Number(hasta) > Date.now() && quien === sesion) {
+        setTorneos(visible === '1')
+        return
+      }
+    } catch {}
+    let vigente = true
+    createClient().rpc('estado_torneos').then(({ data }) => {
+      if (!vigente) return
+      const visible = !!(data as { visible?: boolean } | null)?.visible
+      setTorneos(visible)
+      try { sessionStorage.setItem(clave, `${visible ? 1 : 0}:${Date.now() + 600000}:${sesion}`) } catch {}
+    })
+    return () => { vigente = false }
+  }, [sesion])
 
   // Globito del chat: mensajes sin leer cada 15 s, como en la app, y al momento cuando el chat los marca leídos
   useEffect(() => {
@@ -94,6 +120,8 @@ export default function Header({ darkLinks = false }: { darkLinks?: boolean }) {
   const cerrarSesion = async () => {
     const supabase = createClient()
     await supabase.auth.signOut()
+    try { sessionStorage.removeItem('fut_torneos') } catch {}
+    setTorneos(false)
     setUser(null)
     setOpen(false)
   }
@@ -155,6 +183,7 @@ export default function Header({ darkLinks = false }: { darkLinks?: boolean }) {
         <nav className={`${styles.nav} ${open ? styles.navOpen : ''}`}>
           <Link href="/jugadores" className={styles.navLink} onClick={() => setOpen(false)}>Jugadores</Link>
           <Link href="/grupos" className={styles.navLink} onClick={() => setOpen(false)}>Grupos</Link>
+          {torneos && <Link href="/torneos" className={styles.navLink} onClick={() => setOpen(false)}>Torneos</Link>}
           <Link href="/novedades" className={styles.navLink} onClick={() => setOpen(false)}>Novedades</Link>
           <Link href="/plan10" className={styles.navLink} onClick={() => setOpen(false)}>Plan 10</Link>
 
