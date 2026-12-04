@@ -129,16 +129,19 @@ export default function FormTorneo({ torneo, fijos, onGuardado }: {
         </label>
       </div>
 
+      {/* Las dos fechas son opcionales: se dice abajo y no en cada etiqueta, porque «Inscripción hasta el (opcional)»
+          no entraba en un renglón en el celular y dejaba los dos campos a distinta altura */}
       <div className={styles.dosCol}>
         <label className={styles.campo}>
-          <span className={styles.etiqueta}>Empieza el (opcional)</span>
+          <span className={styles.etiqueta}>Empieza el</span>
           <input className={styles.input} type="date" value={v.fechaInicio} onChange={e => poner('fechaInicio', e.target.value)} />
         </label>
         <label className={styles.campo}>
-          <span className={styles.etiqueta}>Inscripción hasta el (opcional)</span>
+          <span className={styles.etiqueta}>Inscripción hasta el</span>
           <input className={styles.input} type="date" value={v.inscripcionHasta} onChange={e => poner('inscripcionHasta', e.target.value)} />
         </label>
       </div>
+      <p className={styles.ayuda}>Las dos fechas son opcionales: las podés cargar o cambiar más adelante.</p>
 
       <div className={styles.tresCol}>
         <label className={styles.campo}>

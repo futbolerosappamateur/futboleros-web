@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import {
-  ESTADOS, FORMATOS, MODALIDADES, cuandoSeJuega, fechaLarga, mensajeDeError, mensajeDeMotivo, zona,
+  ESTADOS, MODALIDADES, cuandoSeJuega, fechaLarga, mensajeDeError, mensajeDeMotivo, zona,
   type MisTorneos as Datos,
 } from '@/lib/torneos'
 import { TarjetaTorneo } from '../ListaTorneos'
@@ -286,7 +286,6 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
                       {t.equipos} de {t.cupo} equipos
                       {t.inscripcionHasta ? ` · Hasta el ${fechaLarga(t.inscripcionHasta)}` : ''}
                       {t.inscripcion ? ` · ${t.inscripcion}` : ''}
-                      {` · ${FORMATOS[t.formato]}`}
                     </span>
                   }
                 />

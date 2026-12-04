@@ -303,6 +303,7 @@
   color: var(--text);
   outline: none;
 }
+.input, .select { min-height: 46px; }   /* un desplegable y un campo de texto vecinos miden lo mismo */
 .input:focus, .select:focus, .textarea:focus { border-color: var(--gold); }
 .input::placeholder, .textarea::placeholder { color: var(--text-muted); opacity: 0.7; }
 .textarea { resize: vertical; line-height: 1.5; }
@@ -320,8 +321,10 @@
   color: var(--text);
 }
 
-.dosCol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tresCol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+/* Dos campos vecinos se alinean abajo: si la etiqueta de uno ocupa más renglones que la del otro (el nombre largo de
+   un equipo en «Goles de…», un «(opcional)»), los dos campos quedan igual a la misma altura */
+.dosCol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+.tresCol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; }
 .filaForm { display: flex; gap: 10px; margin-top: 12px; }
 
 .check {
@@ -723,11 +726,36 @@ a.persona:hover span { text-decoration: underline; }
   .cabecera { flex-direction: column; align-items: stretch; }
   .flyerGrande { max-width: 100%; }
   .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .filtros .select { flex: 1 1 140px; }   /* los dos filtros en un renglón, debajo del buscador */
   .tNombre { font-size: 1.1rem; }
   .tSinFlyer span { font-size: 1.15rem; }
   .tresCol { grid-template-columns: 1fr 1fr; }
   .estilos { grid-template-columns: 1fr; }
   .partidoNombre { font-size: 0.82rem; }
+
+  /* Las pestañas del panel no entran en un renglón del celular y, deslizando, las últimas («Destacado», «Datos»)
+     quedaban escondidas: acá van como botones que bajan a otro renglón, todas a la vista */
+  .tabs { flex-wrap: wrap; gap: 6px; overflow: visible; border-bottom: none; margin-bottom: 10px; }
+  .tab {
+    font-size: 0.95rem;
+    color: var(--text);
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-border);
+    border-radius: 8px;
+    padding: 9px 13px 7px;
+  }
+  .tabActiva { background: var(--gold); border-color: var(--gold); color: #12120e; }
+  .tabActiva .tabNumero { background: #12120e; color: var(--gold); }
+}
+
+/* En el celular, una tarjeta por renglón: de a dos quedaban angostas (el afiche chico, el detalle en tres renglones)
+   y, cuando había un solo torneo, ocupaba media pantalla */
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr; gap: 14px; }
+  .tSinFlyer { aspect-ratio: 2 / 1; }
+  .tSinFlyer span { font-size: 1.5rem; }
+  .tNombre { font-size: 1.3rem; }
+  .tPie { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
 }
 
 @media (max-width: 380px) {
