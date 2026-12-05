@@ -364,7 +364,9 @@
 }
 .tCard:hover { transform: translateY(-3px); box-shadow: 0 6px 24px #c9a84c22; }
 
-.tFlyer { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; background: #12120e; }
+/* El afiche va entero (pedido del usuario, 5/12/2026): es de 2 × 3 (1024 × 1536) y la tarjeta lo recortaba a 4 × 5,
+   sin la parte de abajo. Con «auto» toma la proporción real de la imagen cuando carga; el 2 / 3 le guarda el lugar */
+.tFlyer { display: block; width: 100%; height: auto; aspect-ratio: auto 2 / 3; background: #12120e; }
 
 .tSinFlyer {
   width: 100%;
