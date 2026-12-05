@@ -19,11 +19,17 @@
   opacity: 0.7;
 }
 
+/* Los legales: un renglón propio, centrado, debajo del logo y los links */
 .footerText {
+  flex: 0 0 100%;
   color: var(--text-muted);
   font-size: 0.8rem;
-  flex: 1;
-  text-align: left;
+  text-align: center;
+}
+
+/* Cada frase va entera: si las tres no entran en un renglón, el corte cae entre dos frases */
+.footerText span {
+  white-space: nowrap;
 }
 
 /* Firma de chehosting: del color del texto, dorada al pasar el mouse como los links del pie */
@@ -37,6 +43,7 @@
 }
 
 .footerNav {
+  flex: 1;               /* lo que deja el logo, con los links contra la derecha */
   display: flex;
   flex-wrap: wrap;
   align-items: center;   /* el botón de la app es más alto que los links */
@@ -82,8 +89,9 @@
     flex-direction: column;
     text-align: center;
   }
-  .footerText {
-    text-align: center;
+  .footerText,
+  .footerNav {
+    flex: none;
   }
   .footerNav {
     justify-content: center;

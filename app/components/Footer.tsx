@@ -8,10 +8,6 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={styles.footerInner}>
         <Image src="/logoFoot2.webp" alt="Futboleros" width={180} height={48} className={styles.footerLogo} />
-        <p className={styles.footerText}>
-          © {new Date().getFullYear()} Futboleros.<br />Todos los derechos reservados.<br />
-          Diseñado por <a href="https://chehosting.net/" target="_blank" rel="noopener">chehosting.net</a>
-        </p>
         <nav className={styles.footerNav}>
           <a href={URL_GOOGLE_PLAY} target="_blank" rel="noopener noreferrer" className={styles.footerApp}>Descargá la app</a>
           {/* Los tutoriales para aprender a usar la app, destacados como el botón de la app */}
@@ -23,6 +19,14 @@ export default function Footer() {
           <Link href="/arrepentimiento" className={styles.footerConsumidor}>Botón de arrepentimiento</Link>
           <Link href="/baja" className={styles.footerConsumidor}>Botón de baja</Link>
         </nav>
+        {/* Los legales, en un renglón centrado debajo del logo y los links (pedido del usuario, 5/12/2026: entre el
+            logo y los links quedaban apretados en una columna angosta). Cada frase va entera: si las tres no entran
+            en un renglón, como en el celular, el corte cae entre dos frases */}
+        <p className={styles.footerText}>
+          <span>© {new Date().getFullYear()} Futboleros.</span>{' '}
+          <span>Todos los derechos reservados.</span>{' '}
+          <span>Diseñado por <a href="https://chehosting.net/" target="_blank" rel="noopener">chehosting.net</a></span>
+        </p>
       </div>
     </footer>
   )
