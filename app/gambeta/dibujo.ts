@@ -215,20 +215,45 @@ interface Capas {
   ciudad: HTMLCanvasElement
   torre: HTMLCanvasElement
   tejido: CanvasPattern | null
-  hitos: (HTMLCanvasElement | undefined)[]   // los lugares conocidos, solo los que están cerca
+  hitos: (Recorte | undefined)[]   // los lugares conocidos, solo los que están cerca
 }
+
+// Un dibujo ya hecho, listo para copiar: en qué canvas está y qué parte ocupa (en píxeles)
+interface Recorte { lienzo: HTMLCanvasElement; x: number; y: number; w: number; h: number }
+
+// Ningún canvas del que se copia en cada cuadro puede ser chico. El WebView de Android (con el que se ve el juego
+// dentro de la app) no acelera los canvas de menos de 128 × 129 píxeles de superficie: quedan en la memoria común y
+// copiarlos al canvas del juego, que sí está acelerado, es lento. Con un canvas por pieza eran unas quince copias así
+// por cuadro: dentro de la app el juego andaba a 6 cuadros por segundo, y en Chrome, que los acelera a todos, a 60
+// (medido el 5/12/2026 en un celular de gama media; con los canvas chicos sin acelerar, Chrome también bajaba a 12).
+// Por eso las piezas van juntas en láminas grandes (más abajo) y lo demás mide por lo menos este lado, con margen
+const LADO_MINIMO = 260
 
 const ALTO_CIUDAD = 180
 let capas: Capas | null = null
 let imagenEscudo: HTMLImageElement | null = null   // el escudo redondo de los afiches (lo carga cargarImagenes)
 
-function lienzo(ancho: number, alto: number, k: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+// minimo: lado mínimo del canvas en píxeles (lo que sobra queda vacío, a la derecha y abajo)
+function lienzo(ancho: number, alto: number, k: number, minimo = 1): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas')
-  c.width = Math.max(1, Math.ceil(ancho * k))
-  c.height = Math.max(1, Math.ceil(alto * k))
+  c.width = Math.max(minimo, Math.ceil(ancho * k))
+  c.height = Math.max(minimo, Math.ceil(alto * k))
   const g = c.getContext('2d') as CanvasRenderingContext2D
   g.scale(k, k)
+  vigilar(c)
   return [c, g]
+}
+
+// Si el navegador pierde la placa de video y la recupera (puede pasar al volver al juego después de un rato), los
+// canvas acelerados vuelven vacíos: cuando avisa que uno volvió, se arma todo de nuevo en canvas nuevos
+function vigilar(c: HTMLCanvasElement) {
+  c.addEventListener('contextrestored', olvidarDibujos)
+}
+
+function olvidarDibujos() {
+  capas = null
+  kSprites = 0
+  laminas.length = 0
 }
 
 const alturaTorre = (v: Vista) => Math.max(200, Math.min(460, v.piso - 120))   // más altas con más cielo
@@ -247,15 +272,29 @@ function obtenerCapas(ctx: CanvasRenderingContext2D, v: Vista): Capas {
   const alto = alturaTorre(v)
   const [torre, gt] = lienzo(340, alto + 194, k)
   dibujarTorre(gt, 170, 110, alto)
-  const [trama, gm] = lienzo(12, 12, k)
+  // La trama del alambrado es una celda de 12 que se repite. Va repetida de antemano en un canvas más grande (ver
+  // LADO_MINIMO), con cada celda igual a la de antes: mide lo mismo y no pisa a las de al lado
+  const celda = Math.max(1, Math.ceil(12 * k))
+  const celdas = Math.ceil(LADO_MINIMO / celda)
+  const [trama, gm] = lienzo(1, 1, 1, celda * celdas)
   gm.strokeStyle = 'rgba(200,210,225,0.13)'
   gm.lineWidth = 0.8
-  gm.beginPath()
-  gm.moveTo(0, 0)
-  gm.lineTo(12, 12)
-  gm.moveTo(12, 0)
-  gm.lineTo(0, 12)
-  gm.stroke()
+  for (let fila = 0; fila < celdas; fila++) {
+    for (let col = 0; col < celdas; col++) {
+      gm.save()
+      gm.setTransform(k, 0, 0, k, col * celda, fila * celda)
+      gm.beginPath()
+      gm.rect(0, 0, celda / k, celda / k)
+      gm.clip()
+      gm.beginPath()
+      gm.moveTo(0, 0)
+      gm.lineTo(12, 12)
+      gm.moveTo(12, 0)
+      gm.lineTo(0, 12)
+      gm.stroke()
+      gm.restore()
+    }
+  }
   const tejido = ctx.createPattern(trama, 'repeat')
   tejido?.setTransform(new DOMMatrix().scale(1 / k))
 
@@ -371,9 +410,9 @@ function ciudad(ctx: CanvasRenderingContext2D, v: Vista, distancia: number, fija
     const izq = x + (PLAZA[0] + PLAZA[1]) / 2 - ancho / 2
     if (izq > v.ancho || izq + ancho < 0) continue
     usados |= 1 << i
-    const sprite = fijas.hitos[i] ?? (fijas.hitos[i] = spriteHito(h, v))
+    const s = fijas.hitos[i] ?? (fijas.hitos[i] = spriteHito(h, v))
     const arriba = v.piso - 26 - (h.alto + MARGEN_HITO) * ESCALA_HITOS
-    ctx.drawImage(sprite, izq, arriba, ancho, (h.alto + MARGEN_HITO * 2) * ESCALA_HITOS)
+    ctx.drawImage(s.lienzo, s.x, s.y, s.w, s.h, izq, arriba, ancho, (h.alto + MARGEN_HITO * 2) * ESCALA_HITOS)
   }
   // Los que no se ven no ocupan memoria
   for (let i = 0; i < HITOS.length; i++) if (!(usados & (1 << i))) fijas.hitos[i] = undefined
@@ -402,13 +441,17 @@ const HITOS: Hito[] = [
 const ESCALA_HITOS = 0.85   // con el celular acostado hay poco cielo y pasan por delante del escudo
 const MARGEN_HITO = 4       // para que no se corten los bordes suavizados
 
-function spriteHito(h: Hito, v: Vista) {
+function spriteHito(h: Hito, v: Vista): Recorte {
   const e = ESCALA_HITOS
-  const [c, g] = lienzo((h.ancho + MARGEN_HITO * 2) * e, (h.alto + MARGEN_HITO * 2) * e, v.escala * v.dpr)
+  const k = v.escala * v.dpr
+  const ancho = (h.ancho + MARGEN_HITO * 2) * e
+  const alto = (h.alto + MARGEN_HITO * 2) * e
+  // El Obelisco es angosto: en un celular chico su canvas no llegaba al mínimo (ver LADO_MINIMO)
+  const [c, g] = lienzo(ancho, alto, k, LADO_MINIMO)
   g.scale(e, e)
   g.translate(MARGEN_HITO, h.alto + MARGEN_HITO)
   h.dibujar(g)
-  return c
+  return { lienzo: c, x: 0, y: 0, w: Math.max(1, Math.ceil(ancho * k)), h: Math.max(1, Math.ceil(alto * k)) }
 }
 
 const PIEDRA_LUZ = '#cfc19d'
@@ -1366,33 +1409,70 @@ export function cargarImagenes(arquero: ModeloArquero) {
 // grande: ese aumento va redondeado, para que no se arme una copia por cada tamaño de ventana
 let kActual = 1
 let kSprites = 0
-const sprites = new Map<string, HTMLCanvasElement>()
+const sprites = new Map<string, Recorte>()
 
-function sprite(n: NombrePieza, oscura: boolean, aumento: number) {
+// Las piezas ya achicadas van una al lado de la otra en láminas (canvas grandes) y al dibujarlas se recorta la que
+// hace falta: un canvas por pieza es lo que frenaba el juego dentro de la app (ver LADO_MINIMO)
+const LADO_LAMINA = 1024
+const SEPARACION = 2   // entre una pieza y la de al lado, para que al achicarlas no se mezclen los bordes
+interface Lamina { lienzo: HTMLCanvasElement; g: CanvasRenderingContext2D; x: number; y: number; alto: number }
+const laminas: Lamina[] = []   // (x, y): dónde va la pieza que sigue; alto: el de la fila que se está llenando
+
+// Le busca lugar a una pieza de w × h píxeles: en la fila que se está llenando, en una fila nueva o en otra lámina
+function lugar(w: number, h: number): [Recorte, CanvasRenderingContext2D] {
+  // La que ocuparía más de media lámina (el arquero del mano a mano en una pantalla grande) va sola
+  if (w > LADO_LAMINA / 2 || h > LADO_LAMINA / 2) {
+    const [c, g] = lienzo(w, h, 1, LADO_MINIMO)
+    return [{ lienzo: c, x: 0, y: 0, w, h }, g]
+  }
+  let l = laminas[laminas.length - 1]
+  if (l && l.x + w > LADO_LAMINA) {
+    l.x = 0
+    l.y += l.alto + SEPARACION
+    l.alto = 0
+  }
+  if (!l || l.y + h > LADO_LAMINA) {
+    const [c, g] = lienzo(LADO_LAMINA, LADO_LAMINA, 1)
+    l = { lienzo: c, g, x: 0, y: 0, alto: 0 }
+    laminas.push(l)
+  }
+  const r: Recorte = { lienzo: l.lienzo, x: l.x, y: l.y, w, h }
+  l.x += w + SEPARACION
+  if (h > l.alto) l.alto = h
+  return [r, l.g]
+}
+
+function sprite(n: NombrePieza, oscura: boolean, aumento: number): Recorte {
   if (kActual !== kSprites) {
+    // Otro tamaño de pantalla: las piezas se achican de nuevo. Queda la primera lámina, limpia
     sprites.clear()
+    for (const l of laminas.splice(1)) l.lienzo.width = l.lienzo.height = 0
+    const primera = laminas[0]
+    if (primera) {
+      primera.g.clearRect(0, 0, LADO_LAMINA, LADO_LAMINA)
+      primera.x = primera.y = primera.alto = 0
+    }
     kSprites = kActual
   }
   const clave = `${n}${oscura ? '·' : ''}${aumento === 1 ? '' : '×' + aumento}`
-  let c = sprites.get(clave)
-  if (!c) {
+  let r = sprites.get(clave)
+  if (!r) {
     const d = TODAS[n]
     const img = imagenes.get(n) as HTMLImageElement
     const f = escalaDe(n) * aumento * kActual * 1.25
-    c = document.createElement('canvas')
-    c.width = Math.max(1, Math.round(d.w * f))
-    c.height = Math.max(1, Math.round(d.h * f))
-    const g = c.getContext('2d') as CanvasRenderingContext2D
+    const [nuevo, g] = lugar(Math.max(1, Math.round(d.w * f)), Math.max(1, Math.round(d.h * f)))
     g.imageSmoothingQuality = 'high'
-    g.drawImage(img, 0, 0, c.width, c.height)
+    g.drawImage(img, nuevo.x, nuevo.y, nuevo.w, nuevo.h)
     if (oscura) {
       g.globalCompositeOperation = 'source-atop'
       g.fillStyle = 'rgba(8,14,30,0.38)'
-      g.fillRect(0, 0, c.width, c.height)
+      g.fillRect(nuevo.x, nuevo.y, nuevo.w, nuevo.h)
+      g.globalCompositeOperation = 'source-over'
     }
-    sprites.set(clave, c)
+    sprites.set(clave, nuevo)
+    r = nuevo
   }
-  return c
+  return r
 }
 
 function pieza(
@@ -1405,7 +1485,8 @@ function pieza(
   ctx.translate(x, y)
   if (angulo) ctx.rotate(angulo)
   if (escalaY !== 1 || espejo) ctx.scale(espejo ? -1 : 1, escalaY)
-  ctx.drawImage(sprite(n, oscura, aumento), -d.p[0] * esc, -d.p[1] * esc, d.w * esc, d.h * esc)
+  const s = sprite(n, oscura, aumento)
+  ctx.drawImage(s.lienzo, s.x, s.y, s.w, s.h, -d.p[0] * esc, -d.p[1] * esc, d.w * esc, d.h * esc)
   ctx.restore()
 }
 
