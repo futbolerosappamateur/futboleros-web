@@ -1456,6 +1456,8 @@ begin
     'torneos', (select coalesce(jsonb_agg(jsonb_build_object(
           'id', t.id, 'slug', t.slug, 'nombre', t.nombre, 'estado', t.estado, 'formato', t.formato,
           'modalidad', t.modalidad, 'localidad', t.localidad, 'provincia', t.provincia, 'cupo', t.cupo_equipos,
+          'inscripcionAbierta', t.estado = 'inscripcion'
+                                and (t.inscripcion_hasta is null or t.inscripcion_hasta >= torneos_hoy()),
           'rol', case when t.organizador_id = v_uid then 'organizador' else 'colaborador' end,
           'destacado', t.destacado_desde is not null, 'flyer', t.flyer_url,
           'equipos', (select count(*) from torneo_equipos e where e.torneo_id = t.id and e.estado = 'aceptado'),

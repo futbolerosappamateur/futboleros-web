@@ -11,6 +11,10 @@ import styles from '../torneos.module.css'
 export const metadata: Metadata = { title: 'Organizar torneos', robots: { index: false, follow: false } }
 export const dynamic = 'force-dynamic'
 
+// Pasó la fecha límite: dice «Inscripción cerrada», como el listado y la página del torneo (5/12/2026). El dato
+// llega con supabase/torneos_inscripcion_cerrada.sql; sin correrlo no viene y la etiqueta queda como antes
+const cerrada = (t: TorneosOrganizador['torneos'][number]) => t.estado === 'inscripcion' && t.inscripcionAbierta === false
+
 // El modo organizador: los torneos que organiza (y los que ayuda a cargar) y el botón para crear uno.
 // Crear y publicar es del Plan 10; sin el plan se siguen manejando los que ya están
 export default async function OrganizarPage() {
@@ -61,8 +65,8 @@ export default async function OrganizarPage() {
                   <span className={styles.cardTitulo}>{t.nombre}</span>
                   <span>{zona(t)} · {MODALIDADES[t.modalidad] ?? t.modalidad} · {FORMATOS[t.formato]}</span>
                 </div>
-                <span className={`${styles.chip} ${t.estado === 'inscripcion' ? styles.chipVerde : t.estado === 'en_juego' ? styles.chipOro : t.estado === 'cancelado' ? styles.chipRojo : styles.chipGris}`}>
-                  {ESTADOS[t.estado]}
+                <span className={`${styles.chip} ${t.estado === 'inscripcion' && !cerrada(t) ? styles.chipVerde : t.estado === 'en_juego' ? styles.chipOro : t.estado === 'cancelado' ? styles.chipRojo : styles.chipGris}`}>
+                  {cerrada(t) ? 'Inscripción cerrada' : ESTADOS[t.estado]}
                 </span>
               </div>
               <div className={styles.numeros}>

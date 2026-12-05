@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react'
 import Link from 'next/link'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
-import { ESTADOS, llamar, type DetalleOrganizador, type EstadoTorneo } from '@/lib/torneos'
+import { ESTADOS, fechaLarga, llamar, type DetalleOrganizador, type EstadoTorneo } from '@/lib/torneos'
 import FormTorneo from '../FormTorneo'
 import PanelEquipos from './PanelEquipos'
 import PanelFixture from './PanelFixture'
@@ -37,6 +37,10 @@ const QUE_SIGUE: Record<EstadoTorneo, string> = {
   terminado: 'El torneo terminó y queda publicado con todos sus números.',
   cancelado: 'El torneo se canceló y ya no aparece en el listado.',
 }
+
+// Con la fecha límite vencida el torneo sigue en inscripción, pero ya no se anotan equipos ni se cambian las listas
+// (la base lo frena en postular_grupo_torneo). Lo del organizador sigue igual: responder, sacar y sortear
+const QUE_SIGUE_CERRADA = 'Ya no se pueden anotar equipos nuevos ni cambiar las listas. Respondé a los que se anotaron y, con los equipos listos, sorteá el fixture para empezar.'
 
 export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador; enApp: boolean }) {
   const supabase = useMemo(() => createClient(), [])
@@ -83,6 +87,9 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
   const jugados = d.partidos.filter(p => p.estado === 'jugado').length
   const campeon = d.equipos.find(e => e.id === t.campeon)
   const cerrado = t.estado === 'terminado' || t.estado === 'cancelado'
+  // Pasó la fecha límite: la página pública y el listado ya dicen «Inscripción cerrada» (pedido del usuario, 5/12/2026,
+  // al ver que acá seguía diciendo «abierta»)
+  const inscripcionCerrada = t.estado === 'inscripcion' && !t.inscripcionAbierta
   const direccion = typeof window !== 'undefined' ? `${window.location.origin}/torneos/${t.slug}` : `/torneos/${t.slug}`
 
   const copiar = async () => {
@@ -101,8 +108,8 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
     <div className={styles.angosto}>
       {enApp && <h1 className={styles.nombreTorneo}>{t.nombre}</h1>}
       <div className={styles.chips}>
-        <span className={`${styles.chip} ${t.estado === 'inscripcion' ? styles.chipVerde : t.estado === 'en_juego' ? styles.chipOro : t.estado === 'cancelado' ? styles.chipRojo : styles.chipGris}`}>
-          {ESTADOS[t.estado]}
+        <span className={`${styles.chip} ${t.estado === 'inscripcion' && !inscripcionCerrada ? styles.chipVerde : t.estado === 'en_juego' ? styles.chipOro : t.estado === 'cancelado' ? styles.chipRojo : styles.chipGris}`}>
+          {inscripcionCerrada ? 'Inscripción cerrada' : ESTADOS[t.estado]}
         </span>
         {t.destacado && <span className={`${styles.chip} ${styles.chipOro}`}>Destacado</span>}
         {!dueno && <span className={styles.chip}>Cargás resultados</span>}
@@ -130,7 +137,13 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
       {pestania === 'resumen' && (
         <>
           <section className={styles.seccion}>
-            <p className={styles.texto}>{QUE_SIGUE[t.estado]}</p>
+            <p className={styles.texto}>{inscripcionCerrada ? QUE_SIGUE_CERRADA : QUE_SIGUE[t.estado]}</p>
+            {inscripcionCerrada && (
+              <p className={styles.ayuda}>
+                La inscripción cerró porque pasó la fecha límite ({fechaLarga(t.inscripcionHasta)}). Para reabrirla,
+                cambiá «Inscripción hasta el» en Datos o dejala vacía.
+              </p>
+            )}
             {campeon && <p className={styles.campeon}>Campeón: {campeon.nombre}</p>}
             <div className={styles.numeros}>
               <span><b>{aceptados}</b> de {t.cupo} equipos</span>
@@ -150,6 +163,11 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
               {t.estado === 'inscripcion' && aceptados >= 2 && (
                 <button className={postulados > 0 ? styles.botonSec : styles.boton} disabled={trabajando} onClick={() => setPestania('fixture')}>
                   Sortear el fixture
+                </button>
+              )}
+              {inscripcionCerrada && (
+                <button className={styles.botonSec} disabled={trabajando} onClick={() => { setError(null); setPestania('datos') }}>
+                  Cambiar la fecha límite
                 </button>
               )}
               {t.estado === 'inscripcion' && aceptados === 0 && postulados === 0 && (

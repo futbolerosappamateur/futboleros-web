@@ -220,6 +220,8 @@ export type TorneosOrganizador = {
     localidad: string
     provincia: string
     cupo: number
+    // Llega desde supabase/torneos_inscripcion_cerrada.sql: hasta que se corre, no viene y se toma como abierta
+    inscripcionAbierta?: boolean
     rol: 'organizador' | 'colaborador'
     destacado: boolean
     flyer: string | null
