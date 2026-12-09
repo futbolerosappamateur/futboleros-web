@@ -24,7 +24,7 @@ const comoPartidos = (fixture: PartidoFixture[], fase: Formato): PartidoT[] => f
 const soloNumero = (texto: string, largo = 2) => texto.replace(/\D/g, '').slice(0, largo)
 
 export default function PanelFixture({ ctx }: { ctx: Contexto }) {
-  const { d, supabase, hacer, trabajando } = ctx
+  const { d, supabase, hacer, trabajando, confirmar } = ctx
   const t = d.torneo
   const dueno = d.rol === 'organizador'
   const [orden, setOrden] = useState<number[] | null>(null)
@@ -49,13 +49,13 @@ export default function PanelFixture({ ctx }: { ctx: Contexto }) {
     if (!fixture) return
     const aviso = `Se cierra la inscripción y empieza el torneo con ${aceptados.length} equipos.`
       + (postulados > 0 ? ` Las postulaciones sin responder (${postulados}) quedan afuera.` : '')
-    if (!window.confirm(`${aviso} ¿Seguimos?`)) return
+    if (!(await confirmar(`${aviso} ¿Seguimos?`, { aceptar: 'Sí, empezar' }))) return
     const bien = await hacer(() => llamar(supabase, 'guardar_fixture_torneo', { p_torneo: t.id, p_partidos: fixture }))
     if (bien) setOrden(null)
   }
 
-  const deshacer = () => {
-    if (!window.confirm('¿Deshacer el sorteo? Se borra el fixture y el torneo vuelve a la inscripción.')) return
+  const deshacer = async () => {
+    if (!(await confirmar('¿Deshacer el sorteo? Se borra el fixture y el torneo vuelve a la inscripción.', { aceptar: 'Sí, deshacerlo', peligro: true }))) return
     hacer(() => llamar(supabase, 'cambiar_estado_torneo', { p_torneo: t.id, p_estado: 'inscripcion' }))
   }
 
@@ -161,8 +161,8 @@ export default function PanelFixture({ ctx }: { ctx: Contexto }) {
     if (bien) setEdicion(null)
   }
 
-  const borrarResultado = (p: PartidoT) => {
-    if (!window.confirm('¿Borrar el resultado de este partido? Vuelve a quedar pendiente.')) return
+  const borrarResultado = async (p: PartidoT) => {
+    if (!(await confirmar('¿Borrar el resultado de este partido? Vuelve a quedar pendiente.', { aceptar: 'Sí, borrarlo', peligro: true }))) return
     hacer(() => llamar(supabase, 'borrar_resultado_torneo', { p_partido: p.id }))
   }
 

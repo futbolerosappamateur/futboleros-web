@@ -8,6 +8,7 @@ import {
   COLORES, DISENIOS, SE_GENERAN, inicialesDe, miles, textoMotivo, type CanjesDelGrupo, type Premio,
 } from '../../canjes'
 import { serif, titulo } from '../../letras'
+import { useConfirmar } from '../../../components/Confirmar'
 import styles from './grupo.module.css'
 
 // «uno cada 60 días» o «una cada…», según el premio
@@ -53,6 +54,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
   const [estilo, setEstilo] = useState<'clasico' | 'retro'>('clasico')
   const [texto, setTexto] = useState<'iniciales' | 'nombre'>('iniciales')
   const [disenio, setDisenio] = useState<string>('lisa')
+  const { confirmar, dialogo } = useConfirmar({ aceptar: styles.canjear, cancelar: styles.cancelar })
 
   // Hasta tres colores, en el orden en que se eligen (el primero es el principal)
   const alternarColor = (codigo: string) =>
@@ -60,7 +62,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
 
   // Canjea (descuenta las Gambetas) y enseguida pide la imagen. Si la imagen falla, la base las devuelve
   const canjear = async (p: Premio, opciones: Record<string, unknown>) => {
-    if (!window.confirm(`¿Canjear ${p.nombre.toLowerCase()} por ${miles(p.precio)} Gambetas?`)) return
+    if (!(await confirmar(`¿Canjear ${p.nombre.toLowerCase()} por ${miles(p.precio)} Gambetas?`, { aceptar: 'Sí, canjear' }))) return
     setError(null)
     setTrabajando(`Haciendo ${HACIENDO[p.codigo] ?? 'la imagen'}: puede tardar un minuto…`)
     try {
@@ -266,6 +268,7 @@ export default function CanjesGrupo({ canjes }: { canjes: CanjesDelGrupo }) {
           })}
         </ul>
       </section>
+      {dialogo}
     </>
   )
 }

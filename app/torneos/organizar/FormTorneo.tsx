@@ -36,8 +36,10 @@ export default function FormTorneo({ torneo, fijos, onGuardado }: {
   const [error, setError] = useState<string | null>(null)
   const [guardado, setGuardado] = useState(false)
 
+  // Al cambiar algo se va el aviso de lo que faltaba: antes quedaba ahí aunque ya estuviera corregido
   const poner = <K extends keyof DatosTorneo>(campo: K, valor: DatosTorneo[K]) => {
     setGuardado(false)
+    setError(null)
     setV(a => ({ ...a, [campo]: valor }))
   }
   const numero = (texto: string) => Number(texto.replace(/\D/g, '').slice(0, 2) || 0)
@@ -45,6 +47,7 @@ export default function FormTorneo({ torneo, fijos, onGuardado }: {
   // Al elegir la modalidad en un torneo nuevo, la lista arranca con lo lógico: los que entran y el doble
   const ponerModalidad = (modalidad: string) => {
     setGuardado(false)
+    setError(null)
     setV(a => (torneo ? { ...a, modalidad } : {
       ...a, modalidad, jugadoresMin: EN_CANCHA[modalidad] ?? 5, jugadoresMax: (EN_CANCHA[modalidad] ?? 5) * 2,
     }))
@@ -57,7 +60,7 @@ export default function FormTorneo({ torneo, fijos, onGuardado }: {
     : v.cupo < 2 || v.cupo > 32 ? 'El cupo va de 2 a 32 equipos.'
     : v.jugadoresMin < 1 || v.jugadoresMin > 30 ? 'El mínimo de la lista va de 1 a 30.'
     : v.jugadoresMax < v.jugadoresMin || v.jugadoresMax > 40 ? 'El máximo de la lista va del mínimo a 40.'
-    : !acepto ? 'Falta aceptar la declaración de abajo.'
+    : !acepto ? 'Para crear el torneo, marcá la declaración de arriba.'
     : null
 
   const guardar = async () => {
@@ -205,7 +208,7 @@ export default function FormTorneo({ torneo, fijos, onGuardado }: {
 
       {!torneo && (
         <label className={styles.check}>
-          <input type="checkbox" checked={acepto} onChange={e => setAcepto(e.target.checked)} />
+          <input type="checkbox" checked={acepto} onChange={e => { setAcepto(e.target.checked); setError(null) }} />
           <span>
             Soy mayor de 18 años y me hago responsable de la organización de este torneo. Futboleros no cobra
             inscripciones, no entrega premios ni interviene en lo que pasa en la cancha.

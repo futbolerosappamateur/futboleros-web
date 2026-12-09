@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/client'
 import { ESTADOS, fechaLarga, llamar, type DetalleOrganizador, type EstadoTorneo } from '@/lib/torneos'
+import { useConfirmar } from '../../../components/Confirmar'
 import FormTorneo from '../FormTorneo'
 import PanelEquipos from './PanelEquipos'
 import PanelFixture from './PanelFixture'
@@ -21,6 +22,8 @@ export type Contexto = {
   // Hace algo en la base (la función devuelve el error, o null) y vuelve a leer el torneo
   hacer: (accion: () => Promise<string | null>) => Promise<boolean>
   recargar: () => Promise<DetalleOrganizador | null>
+  // La pregunta de «¿seguro?» con el cartel de la página (components/Confirmar.tsx)
+  confirmar: (texto: string, opciones?: { aceptar?: string; cancelar?: string; peligro?: boolean }) => Promise<boolean>
 }
 
 type Pestania = 'resumen' | 'equipos' | 'fixture' | 'sedes' | 'destacado' | 'datos'
@@ -50,8 +53,12 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
   const [trabajando, setTrabajando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [copiado, setCopiado] = useState(false)
+  const { confirmar, dialogo } = useConfirmar({ aceptar: styles.boton, cancelar: styles.botonSec, peligro: styles.botonPeligro })
   const t = d.torneo
   const id = t.id
+
+  // Al volver a esta pantalla desde otra (BarraApp vuelve a pedir la página), se toma lo que trae el servidor
+  useEffect(() => { setD(inicial) }, [inicial])
 
   const recargar = useCallback(async () => {
     const { data } = await supabase.rpc('torneo_organizador', { p_torneo: id })
@@ -75,10 +82,10 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
     }
   }, [recargar])
 
-  const ctx: Contexto = { d, supabase, enApp, trabajando, hacer, recargar }
+  const ctx: Contexto = { d, supabase, enApp, trabajando, hacer, recargar, confirmar }
 
-  const cambiarEstado = (estado: EstadoTorneo, pregunta?: string) => {
-    if (pregunta && !window.confirm(pregunta)) return
+  const cambiarEstado = async (estado: EstadoTorneo, pregunta?: { texto: string; aceptar: string; peligro?: boolean }) => {
+    if (pregunta && !(await confirmar(pregunta.texto, { aceptar: pregunta.aceptar, peligro: pregunta.peligro }))) return
     hacer(() => llamar(supabase, 'cambiar_estado_torneo', { p_torneo: id, p_estado: estado }))
   }
 
@@ -179,9 +186,12 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
                   <button
                     className={styles.botonSec}
                     disabled={trabajando}
-                    onClick={() => cambiarEstado('terminado', jugados < d.partidos.length
-                      ? `Faltan ${d.partidos.length - jugados} partidos por cargar. ¿Terminar el torneo igual?`
-                      : '¿Terminar el torneo? Queda publicado con el campeón.')}
+                    onClick={() => cambiarEstado('terminado', {
+                      texto: jugados < d.partidos.length
+                        ? `Faltan ${d.partidos.length - jugados} partidos por cargar. ¿Terminar el torneo igual?`
+                        : '¿Terminar el torneo? Queda publicado con el campeón.',
+                      aceptar: 'Sí, terminarlo',
+                    })}
                   >
                     Terminar el torneo
                   </button>
@@ -214,7 +224,10 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
               <button
                 className={styles.linkBoton}
                 disabled={trabajando}
-                onClick={() => cambiarEstado('cancelado', '¿Cancelar el torneo? Deja de aparecer en el listado y se les avisa a los equipos anotados. No se puede deshacer.')}
+                onClick={() => cambiarEstado('cancelado', {
+                  texto: '¿Cancelar el torneo? Deja de aparecer en el listado y se les avisa a los equipos anotados. No se puede deshacer.',
+                  aceptar: 'Sí, cancelarlo', peligro: true,
+                })}
               >
                 Cancelar el torneo
               </button>
@@ -239,6 +252,7 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
           />
         </section>
       )}
+      {dialogo}
     </div>
   )
 }

@@ -105,6 +105,31 @@
   border-radius: 50%;
 }
 
+/* La rayita de «cargando» al tocar un enlace (BarraApp.tsx) */
+.barraYendo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.barraYendo::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: var(--gold);
+  animation: barraYendo 1s ease-in-out infinite;
+}
+@keyframes barraYendo {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+
 .barraTitulo {
   flex: 1;
   min-width: 0;

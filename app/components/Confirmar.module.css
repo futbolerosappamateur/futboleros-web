@@ -1,0 +1,47 @@
+/* El cartel de «¿seguro?» (Confirmar.tsx). Toma los colores de la página donde está: las variables de siempre
+   (--surface, --text, --gold-border) o, si la página las define, las suyas (--confirmar-fondo, -texto, -linea) */
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.6);
+  animation: aparecer 0.15s ease-out;
+}
+
+.caja {
+  width: 100%;
+  max-width: 420px;
+  padding: 22px 20px 18px;
+  border-radius: 14px;
+  background: var(--confirmar-fondo, var(--surface, #f2f2f2));
+  color: var(--confirmar-texto, var(--text, #1a1a18));
+  border: 1px solid var(--confirmar-linea, var(--gold-border, #c9a84c44));
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.texto {
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fondo { animation: none; }
+}

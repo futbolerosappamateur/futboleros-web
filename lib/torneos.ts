@@ -181,6 +181,9 @@ export type MisTorneos = {
     torneo: {
       id: number; slug: string; nombre: string; estado: EstadoTorneo
       jugadoresMin: number; jugadoresMax: number; admiteMenores: boolean
+      // Llegan desde supabase/torneos_lista_cerrada.sql: hasta que se corre, no vienen (MisTorneos.tsx lo resuelve)
+      inscripcionAbierta?: boolean
+      inscripcionHasta?: string | null
     }
     jugadores: { id: string; nombre: string; estado: 'invitado' | 'aceptado' | 'rechazado' }[]
   }[]

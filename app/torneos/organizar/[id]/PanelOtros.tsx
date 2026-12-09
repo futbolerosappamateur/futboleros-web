@@ -24,8 +24,8 @@ export function Sedes({ ctx }: { ctx: Contexto }) {
     if (bien) setForm(null)
   }
 
-  const borrar = (s: SedeT) => {
-    if (!window.confirm(`¿Borrar la sede ${s.nombre}? Los partidos que la tenían quedan sin sede.`)) return
+  const borrar = async (s: SedeT) => {
+    if (!(await ctx.confirmar(`¿Borrar la sede ${s.nombre}? Los partidos que la tenían quedan sin sede.`, { aceptar: 'Sí, borrarla', peligro: true }))) return
     hacer(() => llamar(supabase, 'borrar_sede_torneo', { p_sede: s.id }))
   }
 

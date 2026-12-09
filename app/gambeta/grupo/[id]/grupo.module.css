@@ -8,6 +8,10 @@
   --oroLinea: #c9a24a;
   --tinta: #1a1612;
   --marron: #3a2a10;
+  /* El cartel de «¿seguro?» (components/Confirmar), con los colores de esta página */
+  --confirmar-fondo: var(--crema);
+  --confirmar-texto: var(--tinta);
+  --confirmar-linea: var(--oro);
   min-height: 100vh;
   padding: calc(env(safe-area-inset-top, 0px) + 12px) 12px 0;
   background:

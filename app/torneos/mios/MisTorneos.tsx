@@ -8,6 +8,7 @@ import {
   ESTADOS, MODALIDADES, cuandoSeJuega, fechaLarga, mensajeDeError, mensajeDeMotivo, zona,
   type MisTorneos as Datos,
 } from '@/lib/torneos'
+import { useConfirmar } from '../../components/Confirmar'
 import { TarjetaTorneo } from '../ListaTorneos'
 import { Escudo } from '../Vistas'
 import styles from '../torneos.module.css'
@@ -24,6 +25,7 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
   const [error, setError] = useState<string | null>(null)
   const [editor, setEditor] = useState<Editor | null>(null)
   const [declaro, setDeclaro] = useState(false)
+  const { confirmar, dialogo } = useConfirmar({ aceptar: styles.boton, cancelar: styles.botonSec, peligro: styles.botonPeligro })
 
   // Hace algo en la base y vuelve a pedir la página; lo que devuelve la función es el error, si hubo
   const hacer = async (accion: () => Promise<string | null>) => {
@@ -45,13 +47,18 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
     return data?.ok ? null : mensajeDeMotivo(data)
   })
 
-  const retirar = (equipo: number, nombre: string) => {
-    if (!window.confirm(`¿Bajar a ${nombre} del torneo?`)) return
+  const retirar = async (equipo: number, nombre: string) => {
+    if (!(await confirmar(`¿Bajar a ${nombre} del torneo?`, { aceptar: 'Sí, bajarlo', peligro: true }))) return
     hacer(async () => {
       const { data, error: e } = await supabase.rpc('retirar_equipo_torneo', { p_equipo: equipo })
       if (e) return mensajeDeError(e.message)
       return data?.ok ? null : mensajeDeMotivo(data)
     })
+  }
+
+  const bajarme = async (equipo: number) => {
+    if (!(await confirmar('¿Bajarte de la lista de este torneo?', { aceptar: 'Sí, bajarme', peligro: true }))) return
+    responder(equipo, false)
   }
 
   const guardarLista = async () => {
@@ -209,7 +216,7 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
                 <button
                   className={styles.linkBoton}
                   disabled={trabajando}
-                  onClick={() => window.confirm('¿Bajarte de la lista de este torneo?') && responder(t.equipo.id, false)}
+                  onClick={() => bajarme(t.equipo.id)}
                 >
                   Bajarme de la lista
                 </button>
@@ -225,6 +232,12 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
           {datos.equipos.map(e => {
             const grupo = datos.grupos.find(g => g.id === e.grupo)
             const enInscripcion = e.torneo.estado === 'inscripcion'
+            // Pasada la fecha límite el torneo sigue en inscripción, pero la base ya no deja cambiar la lista ni volver a
+            // anotar al equipo (postular_grupo_torneo contesta inscripcion_cerrada): antes el botón seguía ahí y el aviso
+            // salía recién al guardar (ronda del 8/12/2026). El dato viene de supabase/torneos_lista_cerrada.sql; hasta que
+            // se corre, se saca de los torneos con la inscripción abierta, que es la misma cuenta
+            const listaAbierta = enInscripcion
+              && (e.torneo.inscripcionAbierta ?? datos.abiertos.some(a => a.id === e.torneo.id))
             return (
               <div key={e.id} className={styles.card}>
                 <div className={styles.cardCabeza}>
@@ -246,15 +259,23 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
                     ))}
                   </div>
                 )}
-                {enInscripcion && grupo && (
+                {enInscripcion && !listaAbierta && (
+                  <p className={styles.ayuda}>
+                    La inscripción cerró{e.torneo.inscripcionHasta ? ` el ${fechaLarga(e.torneo.inscripcionHasta)}` : ''}:
+                    {e.estado === 'rechazado' ? ' ya no se puede volver a anotar al equipo.' : ' la lista ya no se puede cambiar.'}
+                  </p>
+                )}
+                {enInscripcion && grupo && (listaAbierta || e.estado !== 'rechazado') && (
                   <div className={styles.acciones}>
-                    <button
-                      className={styles.botonChico}
-                      disabled={trabajando}
-                      onClick={() => abrirEditor(e.torneo, e.grupo, e.jugadores.filter(j => j.estado !== 'rechazado').map(j => j.id), e.estado === 'rechazado')}
-                    >
-                      {e.estado === 'rechazado' ? 'Volver a anotarlo' : 'Cambiar la lista'}
-                    </button>
+                    {listaAbierta && (
+                      <button
+                        className={styles.botonChico}
+                        disabled={trabajando}
+                        onClick={() => abrirEditor(e.torneo, e.grupo, e.jugadores.filter(j => j.estado !== 'rechazado').map(j => j.id), e.estado === 'rechazado')}
+                      >
+                        {e.estado === 'rechazado' ? 'Volver a anotarlo' : 'Cambiar la lista'}
+                      </button>
+                    )}
                     {e.estado !== 'rechazado' && (
                       <button className={styles.linkBoton} disabled={trabajando} onClick={() => retirar(e.id, e.nombre)}>
                         Bajar al equipo
@@ -329,6 +350,7 @@ export default function MisTorneos({ datos, enApp }: { datos: Datos; enApp: bool
           ¿Organizás torneos? Con el Plan 10 podés crearlos: prendé el Modo organizador en el menú de la app.
         </p>
       )}
+      {dialogo}
     </div>
   )
 }

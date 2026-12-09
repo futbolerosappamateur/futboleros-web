@@ -24,11 +24,11 @@ Futboleros ofrece un plan de suscripción pago denominado Plan 10 que otorga acc
 
 El costo, las condiciones y los beneficios del plan podrán ser consultados en el sitio web oficial de Futboleros (los beneficios, también dentro de la aplicación) y están sujetos a modificaciones. Futboleros comunicará los cambios con anticipación razonable.
 
-El Plan 10 se contrata únicamente desde el sitio web oficial de Futboleros. El pago de la suscripción se realiza a través del proveedor de pagos habilitado (actualmente Mercado Pago). Al suscribirse, el usuario acepta también las condiciones de uso y privacidad del proveedor de pagos correspondiente.
+El Plan 10 se contrata por los medios que Futboleros habilita en cada plataforma. En la aplicación para Android, en las versiones que ofrecen la compra, esta se realiza únicamente a través de Google Play, con el medio de pago de la cuenta de Google del usuario. En el sitio web oficial de Futboleros, el pago se realiza a través del proveedor de pagos habilitado (actualmente Mercado Pago). Al suscribirse, el usuario acepta también las condiciones de uso y privacidad de la tienda o del proveedor de pagos correspondiente.
 
-La aplicación para Android permite acceder a los beneficios del Plan 10 contratado previamente desde el sitio web, iniciando sesión con la misma cuenta. La aplicación no procesa compras ni redirige a sistemas de pago externos para contratar el plan.
+El Plan 10 queda asociado a la cuenta de Futboleros del usuario: sus beneficios están disponibles en la aplicación y en el sitio web iniciando sesión con la misma cuenta, cualquiera sea el medio por el que se haya contratado. La aplicación no redirige a sistemas de pago externos a Google Play para contratar el plan.
 
-El usuario podrá cancelar su suscripción en cualquier momento desde el sitio web oficial de Futboleros. La cancelación tendrá efecto al cierre del período de facturación vigente, conservándose el acceso hasta dicha fecha. Futboleros no efectúa reembolsos por períodos parciales de suscripción ya abonados, salvo que la legislación aplicable disponga lo contrario.
+El usuario podrá cancelar su suscripción en cualquier momento: si la contrató en la aplicación, desde las suscripciones de su cuenta de Google Play; si la contrató en el sitio web, desde el sitio web oficial de Futboleros. La cancelación tendrá efecto al cierre del período de facturación vigente, conservándose el acceso hasta dicha fecha. Futboleros no efectúa reembolsos por períodos parciales de suscripción ya abonados, salvo que la legislación aplicable disponga lo contrario. Las compras realizadas a través de Google Play se rigen, además, por las condiciones y la política de reembolsos de Google Play.
 
 Si el Plan 10 vence o se cancela, el usuario no pierde su figurita, su galería de figuritas ni sus testimonios: dejan de mostrarse mientras no tenga el plan y vuelven a verse si lo contrata de nuevo.
 
@@ -146,7 +146,7 @@ export default async function Terminos({ searchParams }: { searchParams: Promise
         <div className={styles.inner}>
           {!desdeApp && <BackLink href="/" className={styles.back}>Inicio</BackLink>}
           <h1 className={styles.title}>TÉRMINOS Y CONDICIONES</h1>
-          <p className={styles.updated}>Última actualización: Noviembre de 2026</p>
+          <p className={styles.updated}>Última actualización: Diciembre de 2026</p>
           {sections.map(s => (
             <div key={s.key} className={styles.section}>
               {s.title && <h2 className={styles.sectionTitle}>{s.title}</h2>}

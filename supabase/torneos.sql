@@ -1414,7 +1414,12 @@ begin
           'id', e.id, 'grupo', e.grupo_id, 'nombre', e.nombre, 'estado', e.estado, 'motivo', e.motivo,
           'torneo', jsonb_build_object('id', t.id, 'slug', t.slug, 'nombre', t.nombre, 'estado', t.estado,
                                        'jugadoresMin', t.jugadores_min, 'jugadoresMax', t.jugadores_max,
-                                       'admiteMenores', t.admite_menores),
+                                       'admiteMenores', t.admite_menores,
+                                       -- Pasada la fecha límite la lista ya no se cambia (postular_grupo_torneo
+                                       -- la rechaza): la pantalla lo dice en vez de ofrecer «Cambiar la lista»
+                                       'inscripcionAbierta', t.estado = 'inscripcion'
+                                           and (t.inscripcion_hasta is null or t.inscripcion_hasta >= torneos_hoy()),
+                                       'inscripcionHasta', t.inscripcion_hasta),
           'jugadores', (select coalesce(jsonb_agg(jsonb_build_object(
                 'id', j.usuario_id, 'nombre', torneo_nombre(p.nombre, true), 'estado', j.estado) order by p.nombre), '[]'::jsonb)
               from torneo_jugadores j left join perfiles p on p.id = j.usuario_id where j.equipo_id = e.id))
