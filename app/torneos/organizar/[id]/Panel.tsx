@@ -57,7 +57,7 @@ export default function Panel({ inicial, enApp }: { inicial: DetalleOrganizador;
   const t = d.torneo
   const id = t.id
 
-  // Al volver a esta pantalla desde otra (BarraApp vuelve a pedir la página), se toma lo que trae el servidor
+  // Al volver a esta pantalla desde otra (AlDia vuelve a pedir la página), se toma lo que trae el servidor
   useEffect(() => { setD(inicial) }, [inicial])
 
   const recargar = useCallback(async () => {

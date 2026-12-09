@@ -4,6 +4,7 @@ import ParallaxHero from '../components/ParallaxHero'
 import Filete from '../components/Filete'
 import type { ModoApp } from '@/lib/torneos-servidor'
 import BarraApp from './BarraApp'
+import AlDia from './AlDia'
 import styles from './torneos.module.css'
 
 type Props = {
@@ -20,9 +21,13 @@ type Props = {
 // El marco de todas las páginas de Torneos. En el sitio: encabezado, foto con el título y pie, como Grupos.
 // Dentro de la app (lib/torneos-servidor.ts): solo una barra con el título, con los colores de la app
 export default function Marco({ modo, titulo, etiqueta, bajada, contador, volver, menu, children }: Props) {
+  // Un valor nuevo cada vez que el servidor arma la página: con él, AlDia se da cuenta de que lo que se muestra
+  // salió de la memoria (se volvió atrás) y lo vuelve a pedir
+  const sello = crypto.randomUUID()
   if (modo.enApp) {
     return (
       <div className={`${styles.app} ${modo.tema === 'oscuro' ? styles.oscuro : ''}`}>
+        <AlDia sello={sello} />
         <BarraApp titulo={titulo} volver={volver} menu={menu} />
         <div className={styles.body}>
           <div className={styles.inner}>{children}</div>
@@ -32,6 +37,7 @@ export default function Marco({ modo, titulo, etiqueta, bajada, contador, volver
   }
   return (
     <>
+      <AlDia sello={sello} />
       <Header />
       <main className={styles.page}>
         <ParallaxHero src="/fondos/grupos.webp" className={styles.hero}>
